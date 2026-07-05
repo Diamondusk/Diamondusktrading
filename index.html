@@ -1,0 +1,789 @@
+import React, { useState, useMemo, useEffect } from 'react';
+import { 
+  LineChart, Line, BarChart, Bar, PieChart, Pie, Cell, 
+  XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer 
+} from 'recharts';
+import { 
+  Gem, Coins, TrendingUp, TrendingDown, History, 
+  PieChart as PieChartIcon, LayoutDashboard, Plus, Wallet,
+  Filter, Search, RefreshCw, DollarSign, ArrowRight
+} from 'lucide-react';
+
+// --- สไตล์คงที่สำหรับ Theme เพชรและทอง (สว่างสดใส) ---
+const COLORS = {
+  gold: '#F59E0B',      // Amber 500
+  goldLight: '#FDE68A', // Amber 200
+  diamond: '#06B6D4',   // Cyan 500
+  diamondDark: '#0891B2',// Cyan 600
+  roseGold: '#F43F5E',  // Rose 500
+  silver: '#94A3B8',    // Slate 400
+  success: '#10B981',   // Emerald 500
+  danger: '#EF4444',    // Red 500
+};
+
+const TRADE_TYPES = [
+  { id: 'dividend', label: '1. Dividend yield', color: COLORS.gold },
+  { id: 'capital_gain', label: '2. Capital Gain', color: COLORS.diamond },
+  { id: 'future', label: '3. Future trading', color: COLORS.roseGold },
+  { id: 'earning', label: '4. Earning', color: COLORS.silver },
+];
+
+export default function App() {
+  const [activeTab, setActiveTab] = useState('dashboard');
+
+  // --- State: ตัวกรอง (Filters) ---
+  const [filters, setFilters] = useState({
+    asset: '',
+    dateFrom: '',
+    dateTo: ''
+  });
+
+  // --- State: จัดการเงินสดและอัตราแลกเปลี่ยน ---
+  const [baseCurrency, setBaseCurrency] = useState('THB');
+  const [currencies, setCurrencies] = useState([
+    { symbol: 'THB', rate: 1, balance: 150000, initialCapital: 100000 },
+    { symbol: 'USD', rate: 36.5, balance: 2500, initialCapital: 2000 },
+    { symbol: 'USDT', rate: 36.6, balance: 1200, initialCapital: 1000 },
+  ]);
+
+  // --- State: ข้อมูลถือครองปัจจุบัน ---
+  const [holdings, setHoldings] = useState([
+    { id: 1, symbol: 'BTC', avgCost: 45000, quantity: 0.5, currentPrice: 62000, currency: 'USDT' },
+    { id: 2, symbol: 'ETH', avgCost: 2800, quantity: 5, currentPrice: 3400, currency: 'USDT' },
+    { id: 3, symbol: 'AAPL', avgCost: 150, quantity: 100, currentPrice: 175, currency: 'USD' },
+    { id: 4, symbol: 'GOLD', avgCost: 32000, quantity: 10, currentPrice: 35000, currency: 'THB' },
+  ]);
+
+  // --- State: ประวัติการเทรด ---
+  const [history, setHistory] = useState([
+    { id: 1, date: '2023-10-15', symbol: 'AAPL', type: 'dividend', openPrice: '-', closePrice: '-', profit: 150, currency: 'USD' },
+    { id: 2, date: '2023-11-02', symbol: 'BTC', type: 'capital_gain', openPrice: 30000, closePrice: 35000, profit: 2500, currency: 'USDT' },
+    { id: 3, date: '2023-11-20', symbol: 'ETH', type: 'future', openPrice: 2000, closePrice: 1900, profit: -500, currency: 'USDT' },
+    { id: 4, date: '2023-12-05', symbol: 'USDT', type: 'earning', openPrice: '-', closePrice: '-', profit: 80, currency: 'USDT' },
+    { id: 5, date: '2024-01-12', symbol: 'GOLD', type: 'capital_gain', openPrice: 31000, closePrice: 32000, profit: 10000, currency: 'THB' },
+    { id: 6, date: '2024-01-25', symbol: 'BTC', type: 'future', openPrice: 40000, closePrice: 46000, profit: 3000, currency: 'USDT' },
+  ]);
+
+  // --- ฟอร์ม State ---
+  const [newHolding, setNewHolding] = useState({ symbol: '', avgCost: '', quantity: '', currentPrice: '', currency: 'USDT' });
+  const [newHistory, setNewHistory] = useState({ date: '', symbol: '', type: 'capital_gain', openPrice: '', closePrice: '', profit: '', currency: 'USDT' });
+
+  // ฟังก์ชันแปลงค่าเงินเป็น Base Currency
+  const getRate = (symbol) => currencies.find(c => c.symbol === symbol)?.rate || 1;
+  
+  const convertToBase = (amount, fromCurrency) => {
+    const fromRate = getRate(fromCurrency);
+    const baseRate = getRate(baseCurrency);
+    return (amount * fromRate) / baseRate;
+  };
+
+  const formatCurrency = (val, currencyCode = baseCurrency) => {
+    return new Intl.NumberFormat('th-TH', { 
+      style: 'currency', 
+      currency: currencyCode,
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    }).format(val || 0);
+  };
+
+  // จำลองการดึงอัตราแลกเปลี่ยนอัตโนมัติ
+  const autoUpdateRates = () => {
+    setCurrencies(prev => prev.map(c => {
+      if (c.symbol === 'THB') return c;
+      const baseVariation = (Math.random() - 0.5) * 0.5; // จำลองความผันผวน
+      if (c.symbol === 'USD') return { ...c, rate: Number((36.0 + baseVariation).toFixed(4)) };
+      if (c.symbol === 'USDT') return { ...c, rate: Number((36.1 + baseVariation).toFixed(4)) };
+      return c;
+    }));
+  };
+
+  // ตัวกรองประวัติการเทรด
+  const filteredHistory = useMemo(() => {
+    return history.filter(tx => {
+      const matchAsset = tx.symbol.toLowerCase().includes(filters.asset.toLowerCase());
+      const matchDateFrom = filters.dateFrom ? new Date(tx.date) >= new Date(filters.dateFrom) : true;
+      const matchDateTo = filters.dateTo ? new Date(tx.date) <= new Date(filters.dateTo) : true;
+      return matchAsset && matchDateFrom && matchDateTo;
+    });
+  }, [history, filters]);
+
+  // คำนวณภาพรวม (ใช้ filteredHistory สำหรับ PNL และ history ทั้งหมดสำหรับ Cash)
+  const summary = useMemo(() => {
+    let totalAssetCost = 0;
+    let totalAssetValue = 0;
+    
+    // 1. มูลค่าสินทรัพย์ (Assets)
+    holdings.forEach(h => {
+      if(filters.asset && !h.symbol.toLowerCase().includes(filters.asset.toLowerCase())) return;
+      const costInBase = convertToBase(h.avgCost * h.quantity, h.currency);
+      const valueInBase = convertToBase(h.currentPrice * h.quantity, h.currency);
+      totalAssetCost += costInBase;
+      totalAssetValue += valueInBase;
+    });
+
+    // 2. เงินสด (Cash)
+    let totalCashBalance = 0;
+    let totalInitialCapital = 0;
+    currencies.forEach(c => {
+      totalCashBalance += convertToBase(c.balance, c.symbol);
+      totalInitialCapital += convertToBase(c.initialCapital, c.symbol);
+    });
+
+    const totalPortfolioValue = totalAssetValue + totalCashBalance;
+    const unrealizedPnl = totalAssetValue - totalAssetCost;
+    const unrealizedPnlPercent = totalAssetCost > 0 ? (unrealizedPnl / totalAssetCost) * 100 : 0;
+
+    // 3. Realized PNL (จากประวัติที่กรองแล้ว)
+    const realizedPnl = filteredHistory.reduce((sum, tx) => {
+      return sum + convertToBase(Number(tx.profit), tx.currency);
+    }, 0);
+
+    return { 
+      totalAssetCost, totalAssetValue, totalPortfolioValue, 
+      totalCashBalance, totalInitialCapital,
+      unrealizedPnl, unrealizedPnlPercent, realizedPnl 
+    };
+  }, [holdings, filteredHistory, currencies, baseCurrency, filters]);
+
+  // เตรียมข้อมูลกราฟ (อิงตามตัวกรอง)
+  const monthlyData = useMemo(() => {
+    const months = {};
+    filteredHistory.forEach(tx => {
+      const month = tx.date.substring(0, 7);
+      if (!months[month]) months[month] = { name: month, profit: 0 };
+      months[month].profit += convertToBase(Number(tx.profit), tx.currency);
+    });
+    return Object.values(months).sort((a, b) => a.name.localeCompare(b.name));
+  }, [filteredHistory, currencies, baseCurrency]);
+
+  const pnlByTypeData = useMemo(() => {
+    const types = {};
+    filteredHistory.forEach(tx => {
+      const profitInBase = convertToBase(Number(tx.profit), tx.currency);
+      if (profitInBase > 0) {
+        if (!types[tx.type]) types[tx.type] = { name: TRADE_TYPES.find(t=>t.id === tx.type)?.label || tx.type, value: 0 };
+        types[tx.type].value += profitInBase;
+      }
+    });
+    return Object.values(types);
+  }, [filteredHistory, currencies, baseCurrency]);
+
+  const allocationData = useMemo(() => {
+    const data = holdings.map(h => ({
+      name: h.symbol,
+      value: convertToBase(h.currentPrice * h.quantity, h.currency)
+    }));
+    // เพิ่มสัดส่วนเงินสดด้วย
+    data.push({ name: 'CASH', value: summary.totalCashBalance });
+    return data.filter(d => d.value > 0);
+  }, [holdings, summary.totalCashBalance, currencies, baseCurrency]);
+
+  const handleAddHolding = (e) => {
+    e.preventDefault();
+    if (!newHolding.symbol || !newHolding.avgCost || !newHolding.quantity) return;
+    setHoldings([...holdings, { 
+      id: Date.now(), 
+      symbol: newHolding.symbol.toUpperCase(), 
+      avgCost: Number(newHolding.avgCost), 
+      quantity: Number(newHolding.quantity), 
+      currentPrice: Number(newHolding.currentPrice || newHolding.avgCost),
+      currency: newHolding.currency
+    }]);
+    setNewHolding({ symbol: '', avgCost: '', quantity: '', currentPrice: '', currency: baseCurrency });
+  };
+
+  const handleAddHistory = (e) => {
+    e.preventDefault();
+    if (!newHistory.date || !newHistory.symbol || !newHistory.profit) return;
+    setHistory([...history, { 
+      id: Date.now(), 
+      ...newHistory,
+      symbol: newHistory.symbol.toUpperCase(),
+      profit: Number(newHistory.profit) 
+    }]);
+    setNewHistory({ date: '', symbol: '', type: 'capital_gain', openPrice: '', closePrice: '', profit: '', currency: baseCurrency });
+  };
+
+  const handleCurrencyUpdate = (symbol, field, value) => {
+    setCurrencies(prev => prev.map(c => c.symbol === symbol ? { ...c, [field]: Number(value) } : c));
+  };
+
+  return (
+    <div className="min-h-screen bg-slate-50 text-slate-800 font-sans selection:bg-amber-200">
+      
+      {/* Navbar / Header */}
+      <nav className="sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b border-amber-200 shadow-sm">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col md:flex-row md:items-center justify-between h-auto md:h-16 py-4 md:py-0 gap-4">
+            <div className="flex items-center gap-3">
+              <div className="p-2 bg-gradient-to-br from-amber-400 to-yellow-500 rounded-lg shadow-lg shadow-amber-500/30 text-white">
+                <Gem className="w-6 h-6" />
+              </div>
+              <span className="text-xl font-extrabold bg-gradient-to-r from-amber-500 via-amber-400 to-cyan-500 text-transparent bg-clip-text uppercase tracking-wider">
+                Diamondusk Heaven
+              </span>
+            </div>
+            
+            {/* Tabs */}
+            <div className="flex overflow-x-auto space-x-1 pb-2 md:pb-0 scrollbar-hide">
+              {[
+                { id: 'dashboard', icon: LayoutDashboard, label: 'Overview' },
+                { id: 'holdings', icon: Wallet, label: 'Holdings' },
+                { id: 'history', icon: History, label: 'History' },
+                { id: 'cash', icon: DollarSign, label: 'Cash & Rates' },
+              ].map(tab => (
+                <button
+                  key={tab.id}
+                  onClick={() => setActiveTab(tab.id)}
+                  className={`px-4 py-2 rounded-full text-sm font-semibold transition-all duration-300 flex items-center gap-2 whitespace-nowrap ${
+                    activeTab === tab.id 
+                      ? 'bg-gradient-to-r from-cyan-50 to-amber-50 text-amber-600 border border-amber-200 shadow-inner' 
+                      : 'text-slate-500 hover:text-cyan-600 hover:bg-slate-100 border border-transparent'
+                  }`}
+                >
+                  <tab.icon className="w-4 h-4" />
+                  {tab.label}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      </nav>
+
+      {/* Global Filter Bar (Visible mainly for Dashboard/History) */}
+      {(activeTab === 'dashboard' || activeTab === 'history') && (
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6">
+          <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex flex-wrap gap-4 items-end">
+            <div className="flex items-center gap-2 w-full mb-2 text-sm font-bold text-slate-600">
+              <Filter className="w-4 h-4" /> ตัวกรองข้อมูล (Filters)
+            </div>
+            <div className="flex-1 min-w-[200px] relative">
+              <label className="block text-xs text-slate-500 mb-1">ค้นหาสินทรัพย์ (Asset)</label>
+              <Search className="w-4 h-4 absolute bottom-3 left-3 text-slate-400" />
+              <input 
+                type="text" 
+                value={filters.asset} 
+                onChange={(e) => setFilters({...filters, asset: e.target.value})}
+                placeholder="เช่น BTC, AAPL" 
+                className="w-full bg-slate-50 border border-slate-200 rounded-lg pl-9 pr-3 py-2 focus:outline-none focus:ring-2 focus:ring-amber-400 focus:border-transparent transition-all"
+              />
+            </div>
+            <div className="flex-1 min-w-[150px]">
+              <label className="block text-xs text-slate-500 mb-1">ตั้งแต่วันที่ (From Date)</label>
+              <input 
+                type="date" 
+                value={filters.dateFrom} 
+                onChange={(e) => setFilters({...filters, dateFrom: e.target.value})}
+                className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-amber-400 focus:border-transparent transition-all"
+              />
+            </div>
+            <div className="flex-1 min-w-[150px]">
+              <label className="block text-xs text-slate-500 mb-1">ถึงวันที่ (To Date)</label>
+              <input 
+                type="date" 
+                value={filters.dateTo} 
+                onChange={(e) => setFilters({...filters, dateTo: e.target.value})}
+                className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-amber-400 focus:border-transparent transition-all"
+              />
+            </div>
+            {(filters.asset || filters.dateFrom || filters.dateTo) && (
+              <button 
+                onClick={() => setFilters({ asset: '', dateFrom: '', dateTo: '' })}
+                className="px-4 py-2 text-sm text-rose-500 bg-rose-50 hover:bg-rose-100 rounded-lg font-medium transition-colors"
+              >
+                ล้างตัวกรอง
+              </button>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* Main Content */}
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        
+        {activeTab === 'dashboard' && (
+          <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
+            {/* Summary Cards */}
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+              
+              {/* Card 1: Total Portfolio Value */}
+              <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-lg shadow-slate-200/50 relative overflow-hidden group">
+                <div className="absolute top-0 right-0 -mt-4 -mr-4 w-24 h-24 bg-amber-100 rounded-full blur-2xl group-hover:bg-amber-200 transition-all opacity-50"></div>
+                <div className="flex items-center justify-between mb-4 relative">
+                  <h3 className="text-slate-500 text-sm font-bold">มูลค่าพอร์ตสุทธิ (Total Portfolio)</h3>
+                  <Wallet className="w-5 h-5 text-amber-500" />
+                </div>
+                <p className="text-3xl font-black text-slate-800 relative">{formatCurrency(summary.totalPortfolioValue)}</p>
+                <div className="text-xs mt-2 text-slate-500 flex justify-between relative">
+                  <span>สินทรัพย์: {formatCurrency(summary.totalAssetValue)}</span>
+                  <span>เงินสด: {formatCurrency(summary.totalCashBalance)}</span>
+                </div>
+              </div>
+
+              {/* Card 2: Unrealized PNL */}
+              <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-lg shadow-cyan-100/50 relative overflow-hidden group">
+                <div className="absolute top-0 right-0 -mt-4 -mr-4 w-24 h-24 bg-cyan-100 rounded-full blur-2xl group-hover:bg-cyan-200 transition-all opacity-50"></div>
+                <div className="flex items-center justify-between mb-4 relative">
+                  <h3 className="text-slate-500 text-sm font-bold">Unrealized PNL (สินทรัพย์)</h3>
+                  <Gem className="w-5 h-5 text-cyan-500" />
+                </div>
+                <p className={`text-3xl font-black relative ${summary.unrealizedPnl >= 0 ? 'text-cyan-600' : 'text-rose-500'}`}>
+                  {summary.unrealizedPnl >= 0 ? '+' : ''}{formatCurrency(summary.unrealizedPnl)}
+                </p>
+                <p className={`text-sm mt-2 flex items-center gap-1 font-semibold relative ${summary.unrealizedPnlPercent >= 0 ? 'text-cyan-600' : 'text-rose-500'}`}>
+                  {summary.unrealizedPnlPercent >= 0 ? <TrendingUp className="w-4 h-4"/> : <TrendingDown className="w-4 h-4"/>}
+                  {summary.unrealizedPnlPercent.toFixed(2)}% เทียบกับต้นทุนสินทรัพย์
+                </p>
+              </div>
+
+              {/* Card 3: Realized PNL */}
+              <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-lg shadow-emerald-100/50 relative overflow-hidden group">
+                 <div className="absolute top-0 right-0 -mt-4 -mr-4 w-24 h-24 bg-emerald-100 rounded-full blur-2xl group-hover:bg-emerald-200 transition-all opacity-50"></div>
+                <div className="flex items-center justify-between mb-4 relative">
+                  <h3 className="text-slate-500 text-sm font-bold">Realized PNL (กำไรที่รับรู้)</h3>
+                  <Coins className="w-5 h-5 text-emerald-500" />
+                </div>
+                <p className={`text-3xl font-black relative ${summary.realizedPnl >= 0 ? 'text-emerald-600' : 'text-rose-500'}`}>
+                  {summary.realizedPnl >= 0 ? '+' : ''}{formatCurrency(summary.realizedPnl)}
+                </p>
+                <p className="text-sm mt-2 text-slate-500 relative">อิงจากตัวกรองประวัติการเทรด</p>
+              </div>
+
+              {/* Card 4: Trade Count & Capital */}
+              <div className="bg-gradient-to-br from-slate-800 to-slate-900 p-6 rounded-2xl shadow-xl relative overflow-hidden text-white">
+                <div className="absolute top-0 right-0 -mt-4 -mr-4 w-24 h-24 bg-white/10 rounded-full blur-2xl"></div>
+                <div className="flex items-center justify-between mb-4 relative">
+                  <h3 className="text-slate-300 text-sm font-medium">เงินต้นรวม (Total Initial Capital)</h3>
+                  <DollarSign className="w-5 h-5 text-slate-300" />
+                </div>
+                <p className="text-3xl font-bold relative">{formatCurrency(summary.totalInitialCapital)}</p>
+                <p className="text-sm mt-2 text-slate-400 relative">รายการเทรด: <span className="text-amber-400 font-bold">{filteredHistory.length}</span> ครั้ง</p>
+              </div>
+
+            </div>
+
+            {/* Charts Area */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              
+              {/* Bar Chart: Monthly Performance */}
+              <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+                <h3 className="text-lg font-bold text-slate-700 mb-6 flex items-center gap-2">
+                  <BarChart className="w-5 h-5 text-amber-500" /> ผลกำไรรายเดือน (Realized PNL)
+                </h3>
+                <div className="h-80">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <BarChart data={monthlyData}>
+                      <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
+                      <XAxis dataKey="name" stroke="#64748b" tick={{fill: '#64748b', fontSize: 12}} />
+                      <YAxis stroke="#64748b" tick={{fill: '#64748b', fontSize: 12}} tickFormatter={(val) => new Intl.NumberFormat('en-US', {notation: "compact", compactDisplay: "short"}).format(val)} />
+                      <Tooltip 
+                        contentStyle={{ backgroundColor: '#fff', borderColor: '#e2e8f0', borderRadius: '8px', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }}
+                        formatter={(value) => formatCurrency(value)}
+                      />
+                      <Bar dataKey="profit" radius={[4, 4, 0, 0]}>
+                        {monthlyData.map((entry, index) => (
+                          <Cell key={`cell-${index}`} fill={entry.profit >= 0 ? COLORS.success : COLORS.danger} />
+                        ))}
+                      </Bar>
+                    </BarChart>
+                  </ResponsiveContainer>
+                </div>
+              </div>
+
+              {/* Pie Charts Container */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                
+                {/* Pie Chart: PNL by Type */}
+                <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col">
+                  <h3 className="text-base font-bold text-slate-700 mb-2 flex items-center gap-2">
+                    <PieChartIcon className="w-4 h-4 text-cyan-500" /> สัดส่วนกำไรตามประเภท
+                  </h3>
+                  <div className="flex-1 min-h-[200px]">
+                    <ResponsiveContainer width="100%" height="100%">
+                      <PieChart>
+                        <Pie data={pnlByTypeData} cx="50%" cy="50%" innerRadius={45} outerRadius={75} paddingAngle={5} dataKey="value">
+                          {pnlByTypeData.map((entry, index) => {
+                            const color = TRADE_TYPES.find(t => t.label === entry.name)?.color || COLORS.gold;
+                            return <Cell key={`cell-${index}`} fill={color} />;
+                          })}
+                        </Pie>
+                        <Tooltip 
+                          formatter={(value) => formatCurrency(value)}
+                          contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 10px 15px -3px rgb(0 0 0 / 0.1)' }}
+                        />
+                      </PieChart>
+                    </ResponsiveContainer>
+                  </div>
+                  <div className="mt-4 text-xs space-y-2">
+                    {pnlByTypeData.map((entry, index) => {
+                       const color = TRADE_TYPES.find(t => t.label === entry.name)?.color || COLORS.gold;
+                       return (
+                         <div key={index} className="flex justify-between items-center bg-slate-50 p-2 rounded-lg">
+                           <div className="flex items-center gap-2">
+                             <div className="w-3 h-3 rounded-full shadow-sm" style={{ backgroundColor: color }}></div>
+                             <span className="text-slate-600 font-medium">{entry.name}</span>
+                           </div>
+                           <span className="text-slate-800 font-bold">{formatCurrency(entry.value)}</span>
+                         </div>
+                       )
+                    })}
+                  </div>
+                </div>
+
+                {/* Pie Chart: Asset Allocation */}
+                <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col">
+                  <h3 className="text-base font-bold text-slate-700 mb-2 flex items-center gap-2">
+                    <PieChartIcon className="w-4 h-4 text-amber-500" /> สัดส่วนพอร์ตโฟลิโอ
+                  </h3>
+                  <div className="flex-1 min-h-[200px]">
+                    <ResponsiveContainer width="100%" height="100%">
+                      <PieChart>
+                        <Pie data={allocationData} cx="50%" cy="50%" innerRadius={0} outerRadius={75} paddingAngle={2} dataKey="value">
+                          {allocationData.map((entry, index) => (
+                            <Cell key={`cell-${index}`} fill={entry.name === 'CASH' ? COLORS.success : Object.values(COLORS)[index % 6]} />
+                          ))}
+                        </Pie>
+                        <Tooltip 
+                          formatter={(value) => formatCurrency(value)}
+                          contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 10px 15px -3px rgb(0 0 0 / 0.1)' }}
+                        />
+                      </PieChart>
+                    </ResponsiveContainer>
+                  </div>
+                  <div className="mt-4 text-xs space-y-2 max-h-32 overflow-y-auto pr-2 custom-scrollbar">
+                    {allocationData.sort((a,b)=>b.value - a.value).map((entry, index) => (
+                         <div key={index} className="flex justify-between items-center bg-slate-50 p-2 rounded-lg">
+                           <div className="flex items-center gap-2">
+                             <div className="w-3 h-3 rounded-full shadow-sm" style={{ backgroundColor: entry.name === 'CASH' ? COLORS.success : Object.values(COLORS)[index % 6] }}></div>
+                             <span className="text-slate-600 font-bold">{entry.name}</span>
+                           </div>
+                           <span className="text-slate-800 font-bold">{(entry.value / summary.totalPortfolioValue * 100).toFixed(1)}%</span>
+                         </div>
+                       ))}
+                  </div>
+                </div>
+
+              </div>
+            </div>
+          </div>
+        )}
+
+        {activeTab === 'holdings' && (
+          <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
+            <div className="bg-white rounded-2xl border border-slate-200 shadow-lg overflow-hidden">
+              <div className="p-6 border-b border-slate-100 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-gradient-to-r from-amber-50 to-white">
+                <div>
+                  <h2 className="text-xl font-black text-amber-600">พอร์ตการลงทุน (Holdings)</h2>
+                  <p className="text-sm text-slate-500 mt-1">บันทึกต้นทุนและอัปเดตราคาปัจจุบันเพื่อดู Unrealized PNL (มูลค่าแสดงใน {baseCurrency})</p>
+                </div>
+              </div>
+              
+              {/* Add Holding Form */}
+              <div className="p-6 bg-slate-50 border-b border-slate-200">
+                <form onSubmit={handleAddHolding} className="flex flex-wrap gap-4 items-end">
+                  <div className="flex-1 min-w-[120px]">
+                    <label className="block text-xs font-bold text-slate-600 mb-1">สินทรัพย์ (Asset)</label>
+                    <input type="text" required value={newHolding.symbol} onChange={e=>setNewHolding({...newHolding, symbol: e.target.value})} className="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-400" placeholder="e.g. BTC" />
+                  </div>
+                  <div className="w-24">
+                    <label className="block text-xs font-bold text-slate-600 mb-1">สกุลเงิน</label>
+                    <select value={newHolding.currency} onChange={e=>setNewHolding({...newHolding, currency: e.target.value})} className="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-400">
+                      {currencies.map(c => <option key={c.symbol} value={c.symbol}>{c.symbol}</option>)}
+                    </select>
+                  </div>
+                  <div className="flex-1 min-w-[120px]">
+                    <label className="block text-xs font-bold text-slate-600 mb-1">ราคาเฉลี่ย</label>
+                    <input type="number" step="any" required value={newHolding.avgCost} onChange={e=>setNewHolding({...newHolding, avgCost: e.target.value})} className="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-400" placeholder="0.00" />
+                  </div>
+                  <div className="flex-1 min-w-[100px]">
+                    <label className="block text-xs font-bold text-slate-600 mb-1">จำนวน</label>
+                    <input type="number" step="any" required value={newHolding.quantity} onChange={e=>setNewHolding({...newHolding, quantity: e.target.value})} className="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-400" placeholder="0.00" />
+                  </div>
+                  <div className="flex-1 min-w-[120px]">
+                    <label className="block text-xs font-bold text-slate-600 mb-1">ราคาปัจจุบัน</label>
+                    <input type="number" step="any" value={newHolding.currentPrice} onChange={e=>setNewHolding({...newHolding, currentPrice: e.target.value})} className="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-slate-800 focus:outline-none focus:ring-2 focus:ring-cyan-400" placeholder="(ตัวเลือก)" />
+                  </div>
+                  <button type="submit" className="px-6 py-2 bg-amber-500 hover:bg-amber-600 text-white font-bold rounded-lg shadow-md shadow-amber-500/30 transition-all flex items-center gap-2">
+                    <Plus className="w-4 h-4" /> เพิ่ม
+                  </button>
+                </form>
+              </div>
+
+              {/* Holdings Table */}
+              <div className="overflow-x-auto">
+                <table className="w-full text-left border-collapse">
+                  <thead>
+                    <tr className="bg-slate-100 text-slate-600 text-sm">
+                      <th className="p-4 font-bold border-b border-slate-200">Asset</th>
+                      <th className="p-4 font-bold border-b border-slate-200 text-right">Avg Cost</th>
+                      <th className="p-4 font-bold border-b border-slate-200 text-right">Quantity</th>
+                      <th className="p-4 font-bold border-b border-slate-200 text-right">Current Price</th>
+                      <th className="p-4 font-bold border-b border-slate-200 text-right bg-amber-50">Value ({baseCurrency})</th>
+                      <th className="p-4 font-bold border-b border-slate-200 text-right bg-amber-50">Unrealized PNL ({baseCurrency})</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100">
+                    {holdings.filter(h => h.symbol.toLowerCase().includes(filters.asset.toLowerCase())).map((item) => {
+                      const costOriginal = item.avgCost * item.quantity;
+                      const valueOriginal = item.currentPrice * item.quantity;
+                      
+                      const costBase = convertToBase(costOriginal, item.currency);
+                      const valueBase = convertToBase(valueOriginal, item.currency);
+                      const pnlBase = valueBase - costBase;
+                      const pnlPercent = costBase > 0 ? (pnlBase / costBase) * 100 : 0;
+                      
+                      return (
+                        <tr key={item.id} className="hover:bg-slate-50 transition-colors">
+                          <td className="p-4 font-black text-slate-800 flex items-center gap-3">
+                            <div className="w-10 h-10 rounded-full bg-gradient-to-br from-amber-100 to-amber-200 flex items-center justify-center text-amber-700 shadow-sm border border-amber-300">
+                              {item.symbol.substring(0, 2)}
+                            </div>
+                            <div>
+                              <div>{item.symbol}</div>
+                              <div className="text-xs font-normal text-slate-400 bg-slate-200 inline-block px-1 rounded">{item.currency}</div>
+                            </div>
+                          </td>
+                          <td className="p-4 text-right text-slate-600 font-medium">
+                            {new Intl.NumberFormat('en-US').format(item.avgCost)}
+                          </td>
+                          <td className="p-4 text-right text-slate-600 font-bold">{item.quantity}</td>
+                          <td className="p-4 text-right">
+                            <input 
+                              type="number" 
+                              className="w-24 bg-white border border-slate-300 rounded px-2 py-1 text-right font-bold text-cyan-600 focus:outline-none focus:ring-2 focus:ring-cyan-400"
+                              value={item.currentPrice}
+                              onChange={(e) => setHoldings(holdings.map(h => h.id === item.id ? { ...h, currentPrice: Number(e.target.value) } : h))}
+                            />
+                          </td>
+                          <td className="p-4 text-right font-black text-slate-800 bg-amber-50/30">{formatCurrency(valueBase)}</td>
+                          <td className={`p-4 text-right font-black bg-amber-50/30 ${pnlBase >= 0 ? 'text-cyan-600' : 'text-rose-500'}`}>
+                            {pnlBase >= 0 ? '+' : ''}{formatCurrency(pnlBase)}
+                            <div className="text-xs font-medium opacity-80 mt-1">{pnlBase >= 0 ? '+' : ''}{pnlPercent.toFixed(2)}%</div>
+                          </td>
+                        </tr>
+                      )
+                    })}
+                    {holdings.length === 0 && (
+                      <tr>
+                        <td colSpan="6" className="p-8 text-center text-slate-500">ไม่มีข้อมูลสินทรัพย์ กรุณาเพิ่มข้อมูล</td>
+                      </tr>
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {activeTab === 'history' && (
+          <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
+            <div className="bg-white rounded-2xl border border-slate-200 shadow-lg overflow-hidden">
+              <div className="p-6 border-b border-slate-100 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-gradient-to-r from-cyan-50 to-white">
+                <div>
+                  <h2 className="text-xl font-black text-cyan-600">ประวัติการเทรด (Trading History)</h2>
+                  <p className="text-sm text-slate-500 mt-1">บันทึกรายละเอียดการเทรด รวมถึงราคาเปิด-ปิด (มูลค่า PNL แสดงใน {baseCurrency})</p>
+                </div>
+              </div>
+
+              {/* Add History Form */}
+              <div className="p-6 bg-slate-50 border-b border-slate-200">
+                <form onSubmit={handleAddHistory} className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-8 gap-4 items-end">
+                  <div className="col-span-2 lg:col-span-2">
+                    <label className="block text-xs font-bold text-slate-600 mb-1">วันที่</label>
+                    <input type="date" required value={newHistory.date} onChange={e=>setNewHistory({...newHistory, date: e.target.value})} className="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-slate-800 focus:outline-none focus:ring-2 focus:ring-cyan-400" />
+                  </div>
+                  <div className="col-span-2 lg:col-span-2">
+                    <label className="block text-xs font-bold text-slate-600 mb-1">สินทรัพย์</label>
+                    <input type="text" required value={newHistory.symbol} onChange={e=>setNewHistory({...newHistory, symbol: e.target.value})} className="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-slate-800 focus:outline-none focus:ring-2 focus:ring-cyan-400" placeholder="e.g. BTC" />
+                  </div>
+                  <div className="col-span-2 lg:col-span-2">
+                    <label className="block text-xs font-bold text-slate-600 mb-1">ประเภท</label>
+                    <select value={newHistory.type} onChange={e=>setNewHistory({...newHistory, type: e.target.value})} className="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-slate-800 focus:outline-none focus:ring-2 focus:ring-cyan-400">
+                      {TRADE_TYPES.map(t => <option key={t.id} value={t.id}>{t.label}</option>)}
+                    </select>
+                  </div>
+                  <div className="col-span-2 lg:col-span-1">
+                    <label className="block text-xs font-bold text-slate-600 mb-1">สกุลเงิน</label>
+                    <select value={newHistory.currency} onChange={e=>setNewHistory({...newHistory, currency: e.target.value})} className="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-slate-800 focus:outline-none focus:ring-2 focus:ring-cyan-400">
+                      {currencies.map(c => <option key={c.symbol} value={c.symbol}>{c.symbol}</option>)}
+                    </select>
+                  </div>
+                  
+                  <div className="col-span-2 lg:col-span-2">
+                    <label className="block text-xs font-bold text-slate-600 mb-1">ราคาเปิด (Open)</label>
+                    <input type="text" value={newHistory.openPrice} onChange={e=>setNewHistory({...newHistory, openPrice: e.target.value})} className="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-slate-800 focus:outline-none focus:ring-2 focus:ring-cyan-400" placeholder="เช่น 30000 หรือ -" />
+                  </div>
+                  <div className="col-span-2 lg:col-span-2">
+                    <label className="block text-xs font-bold text-slate-600 mb-1">ราคาปิด (Close)</label>
+                    <input type="text" value={newHistory.closePrice} onChange={e=>setNewHistory({...newHistory, closePrice: e.target.value})} className="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-slate-800 focus:outline-none focus:ring-2 focus:ring-cyan-400" placeholder="เช่น 35000 หรือ -" />
+                  </div>
+                  <div className="col-span-2 lg:col-span-2">
+                    <label className="block text-xs font-bold text-slate-600 mb-1">กำไร/ขาดทุนสุทธิ</label>
+                    <input type="number" step="any" required value={newHistory.profit} onChange={e=>setNewHistory({...newHistory, profit: e.target.value})} className="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-slate-800 focus:outline-none focus:ring-2 focus:ring-cyan-400" placeholder="ระบุตัวเลข" />
+                  </div>
+                  <div className="col-span-2 lg:col-span-2 flex items-end">
+                    <button type="submit" className="w-full px-4 py-2 bg-cyan-500 hover:bg-cyan-600 text-white font-bold rounded-lg shadow-md shadow-cyan-500/30 transition-all flex items-center justify-center gap-2">
+                      <Plus className="w-4 h-4" /> บันทึก
+                    </button>
+                  </div>
+                </form>
+              </div>
+
+              {/* History Table */}
+              <div className="overflow-x-auto">
+                <table className="w-full text-left border-collapse">
+                  <thead>
+                    <tr className="bg-slate-100 text-slate-600 text-sm">
+                      <th className="p-4 font-bold border-b border-slate-200">Date</th>
+                      <th className="p-4 font-bold border-b border-slate-200">Asset</th>
+                      <th className="p-4 font-bold border-b border-slate-200">Trade Type</th>
+                      <th className="p-4 font-bold border-b border-slate-200">Open <ArrowRight className="inline w-3 h-3 text-slate-400"/> Close</th>
+                      <th className="p-4 font-bold border-b border-slate-200 text-right">Original PNL</th>
+                      <th className="p-4 font-bold border-b border-slate-200 text-right bg-cyan-50">Base PNL ({baseCurrency})</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100">
+                    {filteredHistory.sort((a,b)=> new Date(b.date) - new Date(a.date)).map((item) => {
+                      const typeInfo = TRADE_TYPES.find(t => t.id === item.type);
+                      const pnlBase = convertToBase(Number(item.profit), item.currency);
+                      return (
+                        <tr key={item.id} className="hover:bg-slate-50 transition-colors">
+                          <td className="p-4 text-slate-500 font-medium">{item.date}</td>
+                          <td className="p-4 font-black text-slate-800">
+                            {item.symbol}
+                            <span className="ml-2 text-[10px] bg-slate-200 text-slate-500 px-1 rounded">{item.currency}</span>
+                          </td>
+                          <td className="p-4">
+                            <span 
+                              className="px-2 py-1 rounded-full text-xs font-bold border"
+                              style={{ color: typeInfo?.color, backgroundColor: `${typeInfo?.color}15`, borderColor: `${typeInfo?.color}40` }}
+                            >
+                              {typeInfo?.label || item.type}
+                            </span>
+                          </td>
+                          <td className="p-4 text-slate-600 font-medium text-sm">
+                            <span className="text-slate-400">O:</span> {item.openPrice} <br/>
+                            <span className="text-slate-400">C:</span> {item.closePrice}
+                          </td>
+                          <td className={`p-4 text-right font-bold ${item.profit >= 0 ? 'text-emerald-500' : 'text-rose-500'}`}>
+                            {item.profit >= 0 ? '+' : ''}{new Intl.NumberFormat('en-US').format(item.profit)} <span className="text-xs font-normal text-slate-400">{item.currency}</span>
+                          </td>
+                          <td className={`p-4 text-right font-black bg-cyan-50/30 ${pnlBase >= 0 ? 'text-cyan-600' : 'text-rose-600'}`}>
+                            {pnlBase >= 0 ? '+' : ''}{formatCurrency(pnlBase)}
+                          </td>
+                        </tr>
+                      )
+                    })}
+                    {filteredHistory.length === 0 && (
+                      <tr>
+                        <td colSpan="6" className="p-8 text-center text-slate-500 font-medium">ไม่พบประวัติการเทรดที่ตรงกับเงื่อนไข</td>
+                      </tr>
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {activeTab === 'cash' && (
+          <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500 max-w-4xl mx-auto">
+            
+            <div className="bg-white rounded-2xl border border-slate-200 shadow-lg p-6">
+              <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-8">
+                <div>
+                  <h2 className="text-xl font-black text-slate-800 flex items-center gap-2">
+                    <DollarSign className="w-6 h-6 text-emerald-500"/> จัดการเงินสดและอัตราแลกเปลี่ยน
+                  </h2>
+                  <p className="text-sm text-slate-500 mt-1">ตั้งค่าเงินต้น ยอดคงเหลือ และอัปเดตอัตราแลกเปลี่ยนเพื่อคำนวณมูลค่ารวม</p>
+                </div>
+                <div className="flex items-center gap-3 bg-slate-50 p-2 rounded-lg border border-slate-200">
+                  <label className="text-sm font-bold text-slate-600">สกุลเงินหลักพอร์ต (Base):</label>
+                  <select 
+                    value={baseCurrency} 
+                    onChange={e => setBaseCurrency(e.target.value)}
+                    className="bg-white border border-slate-300 text-slate-800 font-bold rounded-md px-3 py-1 focus:ring-2 focus:ring-emerald-400 outline-none"
+                  >
+                    {currencies.map(c => <option key={c.symbol} value={c.symbol}>{c.symbol}</option>)}
+                  </select>
+                </div>
+              </div>
+
+              <div className="space-y-4">
+                {currencies.map(currency => (
+                  <div key={currency.symbol} className="grid grid-cols-1 md:grid-cols-4 gap-4 p-4 border border-slate-100 rounded-xl bg-slate-50/50 hover:bg-slate-50 transition-colors items-center">
+                    <div className="col-span-1 flex items-center gap-3">
+                      <div className="w-12 h-12 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center font-black text-lg border border-emerald-200 shadow-sm">
+                        {currency.symbol}
+                      </div>
+                      <div>
+                        <div className="font-bold text-slate-800">{currency.symbol}</div>
+                        <div className="text-xs text-slate-500">
+                          {currency.symbol === baseCurrency ? 'Base Currency' : `1 ${currency.symbol} = ${currency.rate} THB`}
+                        </div>
+                      </div>
+                    </div>
+                    
+                    <div className="col-span-1">
+                      <label className="block text-xs font-bold text-slate-500 mb-1">อัตราแลกเปลี่ยน (ต่อ THB)</label>
+                      <input 
+                        type="number" step="any"
+                        disabled={currency.symbol === 'THB'} // สมมติให้ THB เป็น Base เสมอสำหรับเรทอ้างอิง
+                        value={currency.rate}
+                        onChange={(e) => handleCurrencyUpdate(currency.symbol, 'rate', e.target.value)}
+                        className="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-slate-800 font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-400 disabled:bg-slate-100"
+                      />
+                    </div>
+
+                    <div className="col-span-1">
+                      <label className="block text-xs font-bold text-slate-500 mb-1">เงินต้น (Initial Capital)</label>
+                      <input 
+                        type="number" step="any"
+                        value={currency.initialCapital}
+                        onChange={(e) => handleCurrencyUpdate(currency.symbol, 'initialCapital', e.target.value)}
+                        className="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-slate-800 font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-400"
+                      />
+                    </div>
+
+                    <div className="col-span-1">
+                      <label className="block text-xs font-bold text-slate-500 mb-1">ยอดคงเหลือ (Balance)</label>
+                      <input 
+                        type="number" step="any"
+                        value={currency.balance}
+                        onChange={(e) => handleCurrencyUpdate(currency.symbol, 'balance', e.target.value)}
+                        className="w-full bg-white border border-emerald-300 rounded-lg px-3 py-2 text-emerald-700 font-bold focus:outline-none focus:ring-2 focus:ring-emerald-500 shadow-inner"
+                      />
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              <div className="mt-6 flex justify-end">
+                <button 
+                  onClick={autoUpdateRates}
+                  className="px-6 py-2 bg-emerald-50 text-emerald-600 hover:bg-emerald-100 hover:text-emerald-700 font-bold rounded-lg border border-emerald-200 transition-all flex items-center gap-2"
+                >
+                  <RefreshCw className="w-4 h-4" /> ดึงอัตราแลกเปลี่ยนล่าสุด (จำลอง)
+                </button>
+              </div>
+            </div>
+
+            {/* Cash Summary */}
+            <div className="bg-gradient-to-r from-emerald-500 to-teal-500 rounded-2xl shadow-lg p-6 text-white flex flex-col sm:flex-row justify-between items-center">
+              <div>
+                <h3 className="text-emerald-100 font-bold mb-1">สรุปยอดเงินสดทั้งหมดในพอร์ต (อิงตาม {baseCurrency})</h3>
+                <p className="text-3xl font-black">{formatCurrency(summary.totalCashBalance)}</p>
+              </div>
+              <div className="mt-4 sm:mt-0 text-right">
+                <h3 className="text-emerald-100 font-medium mb-1">เงินต้นรวมทั้งหมด</h3>
+                <p className="text-xl font-bold">{formatCurrency(summary.totalInitialCapital)}</p>
+              </div>
+            </div>
+            
+          </div>
+        )}
+
+      </main>
+    </div>
+  );
+}
