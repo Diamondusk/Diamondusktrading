@@ -1,789 +1,1447 @@
-import React, { useState, useMemo, useEffect } from 'react';
-import { 
-  LineChart, Line, BarChart, Bar, PieChart, Pie, Cell, 
-  XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer 
-} from 'recharts';
-import { 
-  Gem, Coins, TrendingUp, TrendingDown, History, 
-  PieChart as PieChartIcon, LayoutDashboard, Plus, Wallet,
-  Filter, Search, RefreshCw, DollarSign, ArrowRight
-} from 'lucide-react';
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>คลินิกเวชกรรมแพทย์ยตนา-หมอเพชร | Y2K Sakura Sky System</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Kanit & Inter for Y2K Modern Thai Look -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Kanit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js for Financial Analytics -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Supabase JS -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
-// --- สไตล์คงที่สำหรับ Theme เพชรและทอง (สว่างสดใส) ---
-const COLORS = {
-  gold: '#F59E0B',      // Amber 500
-  goldLight: '#FDE68A', // Amber 200
-  diamond: '#06B6D4',   // Cyan 500
-  diamondDark: '#0891B2',// Cyan 600
-  roseGold: '#F43F5E',  // Rose 500
-  silver: '#94A3B8',    // Slate 400
-  success: '#10B981',   // Emerald 500
-  danger: '#EF4444',    // Red 500
-};
+    <style>
+        :root {
+            --sky-top: #7DD3FC;
+            --sky-mid: #BAE6FD;
+            --sakura-pink: #FBCFE8;
+            --sakura-deep: #F472B6;
+            --y2k-glass: rgba(255, 255, 255, 0.72);
+            --y2k-border: rgba(255, 255, 255, 0.9);
+        }
 
-const TRADE_TYPES = [
-  { id: 'dividend', label: '1. Dividend yield', color: COLORS.gold },
-  { id: 'capital_gain', label: '2. Capital Gain', color: COLORS.diamond },
-  { id: 'future', label: '3. Future trading', color: COLORS.roseGold },
-  { id: 'earning', label: '4. Earning', color: COLORS.silver },
-];
+        body {
+            font-family: 'Kanit', 'Inter', sans-serif;
+            background: linear-gradient(135deg, #60A5FA 0%, #BAE6FD 35%, #FCE7F3 75%, #F9A8D4 100%);
+            background-attachment: fixed;
+            min-height: 100vh;
+            overflow-x: hidden;
+            color: #1E293B;
+        }
 
-export default function App() {
-  const [activeTab, setActiveTab] = useState('dashboard');
+        /* Glassmorphism Y2K Card */
+        .y2k-card {
+            background: var(--y2k-glass);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 2px solid var(--y2k-border);
+            box-shadow: 0 10px 30px -5px rgba(244, 114, 182, 0.2), 0 4px 15px -3px rgba(56, 189, 248, 0.2);
+            border-radius: 1.5rem;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .y2k-card:hover {
+            box-shadow: 0 15px 35px -5px rgba(244, 114, 182, 0.3), 0 8px 20px -3px rgba(56, 189, 248, 0.3);
+        }
 
-  // --- State: ตัวกรอง (Filters) ---
-  const [filters, setFilters] = useState({
-    asset: '',
-    dateFrom: '',
-    dateTo: ''
-  });
+        .y2k-btn-primary {
+            background: linear-gradient(135deg, #38BDF8 0%, #F472B6 100%);
+            color: white;
+            border: 2px solid rgba(255,255,255,0.8);
+            box-shadow: 0 4px 15px rgba(244, 114, 182, 0.4);
+            transition: all 0.2s ease;
+        }
+        .y2k-btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(56, 189, 248, 0.5);
+            filter: brightness(1.05);
+        }
 
-  // --- State: จัดการเงินสดและอัตราแลกเปลี่ยน ---
-  const [baseCurrency, setBaseCurrency] = useState('THB');
-  const [currencies, setCurrencies] = useState([
-    { symbol: 'THB', rate: 1, balance: 150000, initialCapital: 100000 },
-    { symbol: 'USD', rate: 36.5, balance: 2500, initialCapital: 2000 },
-    { symbol: 'USDT', rate: 36.6, balance: 1200, initialCapital: 1000 },
-  ]);
+        .y2k-btn-secondary {
+            background: rgba(255, 255, 255, 0.85);
+            color: #DB2777;
+            border: 2px solid #FBCFE8;
+            transition: all 0.2s ease;
+        }
+        .y2k-btn-secondary:hover {
+            background: #FDF2F8;
+            border-color: #F472B6;
+        }
 
-  // --- State: ข้อมูลถือครองปัจจุบัน ---
-  const [holdings, setHoldings] = useState([
-    { id: 1, symbol: 'BTC', avgCost: 45000, quantity: 0.5, currentPrice: 62000, currency: 'USDT' },
-    { id: 2, symbol: 'ETH', avgCost: 2800, quantity: 5, currentPrice: 3400, currency: 'USDT' },
-    { id: 3, symbol: 'AAPL', avgCost: 150, quantity: 100, currentPrice: 175, currency: 'USD' },
-    { id: 4, symbol: 'GOLD', avgCost: 32000, quantity: 10, currentPrice: 35000, currency: 'THB' },
-  ]);
+        .y2k-input {
+            background: rgba(255, 255, 255, 0.9);
+            border: 2px solid #E0F2FE;
+            border-radius: 0.9rem;
+            transition: all 0.2s;
+        }
+        .y2k-input:focus {
+            outline: none;
+            border-color: #F472B6;
+            box-shadow: 0 0 0 4px rgba(244, 114, 182, 0.2);
+        }
 
-  // --- State: ประวัติการเทรด ---
-  const [history, setHistory] = useState([
-    { id: 1, date: '2023-10-15', symbol: 'AAPL', type: 'dividend', openPrice: '-', closePrice: '-', profit: 150, currency: 'USD' },
-    { id: 2, date: '2023-11-02', symbol: 'BTC', type: 'capital_gain', openPrice: 30000, closePrice: 35000, profit: 2500, currency: 'USDT' },
-    { id: 3, date: '2023-11-20', symbol: 'ETH', type: 'future', openPrice: 2000, closePrice: 1900, profit: -500, currency: 'USDT' },
-    { id: 4, date: '2023-12-05', symbol: 'USDT', type: 'earning', openPrice: '-', closePrice: '-', profit: 80, currency: 'USDT' },
-    { id: 5, date: '2024-01-12', symbol: 'GOLD', type: 'capital_gain', openPrice: 31000, closePrice: 32000, profit: 10000, currency: 'THB' },
-    { id: 6, date: '2024-01-25', symbol: 'BTC', type: 'future', openPrice: 40000, closePrice: 46000, profit: 3000, currency: 'USDT' },
-  ]);
+        /* Animated Background Canvas */
+        #bg-container {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
 
-  // --- ฟอร์ม State ---
-  const [newHolding, setNewHolding] = useState({ symbol: '', avgCost: '', quantity: '', currentPrice: '', currency: 'USDT' });
-  const [newHistory, setNewHistory] = useState({ date: '', symbol: '', type: 'capital_gain', openPrice: '', closePrice: '', profit: '', currency: 'USDT' });
+        /* Drifting Clouds */
+        .cloud {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.75);
+            border-radius: 999px;
+            filter: drop-shadow(0 8px 16px rgba(56, 189, 248, 0.15));
+            animation: driftRight linear infinite;
+        }
+        .cloud::before, .cloud::after {
+            content: '';
+            position: absolute;
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 50%;
+        }
+        .cloud-1 { width: 160px; height: 50px; top: 8%; left: -200px; animation-duration: 38s; }
+        .cloud-1::before { width: 70px; height: 70px; top: -35px; left: 25px; }
+        .cloud-1::after { width: 55px; height: 55px; top: -25px; right: 25px; }
 
-  // ฟังก์ชันแปลงค่าเงินเป็น Base Currency
-  const getRate = (symbol) => currencies.find(c => c.symbol === symbol)?.rate || 1;
-  
-  const convertToBase = (amount, fromCurrency) => {
-    const fromRate = getRate(fromCurrency);
-    const baseRate = getRate(baseCurrency);
-    return (amount * fromRate) / baseRate;
-  };
+        .cloud-2 { width: 220px; height: 65px; top: 22%; left: -260px; animation-duration: 52s; animation-delay: 8s; opacity: 0.65; }
+        .cloud-2::before { width: 90px; height: 90px; top: -45px; left: 35px; }
+        .cloud-2::after { width: 75px; height: 75px; top: -30px; right: 35px; }
 
-  const formatCurrency = (val, currencyCode = baseCurrency) => {
-    return new Intl.NumberFormat('th-TH', { 
-      style: 'currency', 
-      currency: currencyCode,
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2
-    }).format(val || 0);
-  };
+        .cloud-3 { width: 130px; height: 42px; top: 55%; left: -180px; animation-duration: 44s; animation-delay: 16s; opacity: 0.55; }
+        .cloud-3::before { width: 55px; height: 55px; top: -28px; left: 20px; }
+        .cloud-3::after { width: 45px; height: 45px; top: -20px; right: 20px; }
 
-  // จำลองการดึงอัตราแลกเปลี่ยนอัตโนมัติ
-  const autoUpdateRates = () => {
-    setCurrencies(prev => prev.map(c => {
-      if (c.symbol === 'THB') return c;
-      const baseVariation = (Math.random() - 0.5) * 0.5; // จำลองความผันผวน
-      if (c.symbol === 'USD') return { ...c, rate: Number((36.0 + baseVariation).toFixed(4)) };
-      if (c.symbol === 'USDT') return { ...c, rate: Number((36.1 + baseVariation).toFixed(4)) };
-      return c;
-    }));
-  };
+        .cloud-4 { width: 190px; height: 56px; top: 78%; left: -230px; animation-duration: 60s; animation-delay: 3s; opacity: 0.6; }
+        .cloud-4::before { width: 80px; height: 80px; top: -40px; left: 30px; }
+        .cloud-4::after { width: 60px; height: 60px; top: -25px; right: 30px; }
 
-  // ตัวกรองประวัติการเทรด
-  const filteredHistory = useMemo(() => {
-    return history.filter(tx => {
-      const matchAsset = tx.symbol.toLowerCase().includes(filters.asset.toLowerCase());
-      const matchDateFrom = filters.dateFrom ? new Date(tx.date) >= new Date(filters.dateFrom) : true;
-      const matchDateTo = filters.dateTo ? new Date(tx.date) <= new Date(filters.dateTo) : true;
-      return matchAsset && matchDateFrom && matchDateTo;
-    });
-  }, [history, filters]);
+        @keyframes driftRight {
+            from { transform: translateX(0); }
+            to { transform: translateX(calc(100vw + 350px)); }
+        }
 
-  // คำนวณภาพรวม (ใช้ filteredHistory สำหรับ PNL และ history ทั้งหมดสำหรับ Cash)
-  const summary = useMemo(() => {
-    let totalAssetCost = 0;
-    let totalAssetValue = 0;
-    
-    // 1. มูลค่าสินทรัพย์ (Assets)
-    holdings.forEach(h => {
-      if(filters.asset && !h.symbol.toLowerCase().includes(filters.asset.toLowerCase())) return;
-      const costInBase = convertToBase(h.avgCost * h.quantity, h.currency);
-      const valueInBase = convertToBase(h.currentPrice * h.quantity, h.currency);
-      totalAssetCost += costInBase;
-      totalAssetValue += valueInBase;
-    });
+        /* Falling Sakura Petals */
+        .sakura-petal {
+            position: absolute;
+            background: linear-gradient(135deg, #FCE7F3 0%, #F472B6 100%);
+            border-radius: 150% 0 150% 0;
+            opacity: 0.85;
+            box-shadow: 0 2px 6px rgba(244, 114, 182, 0.3);
+            animation: fall linear infinite;
+        }
 
-    // 2. เงินสด (Cash)
-    let totalCashBalance = 0;
-    let totalInitialCapital = 0;
-    currencies.forEach(c => {
-      totalCashBalance += convertToBase(c.balance, c.symbol);
-      totalInitialCapital += convertToBase(c.initialCapital, c.symbol);
-    });
+        @keyframes fall {
+            0% {
+                transform: translateY(-10vh) translateX(0) rotate(0deg);
+                opacity: 0;
+            }
+            10% { opacity: 0.9; }
+            90% { opacity: 0.8; }
+            100% {
+                transform: translateY(110vh) translateX(120px) rotate(360deg);
+                opacity: 0;
+            }
+        }
 
-    const totalPortfolioValue = totalAssetValue + totalCashBalance;
-    const unrealizedPnl = totalAssetValue - totalAssetCost;
-    const unrealizedPnlPercent = totalAssetCost > 0 ? (unrealizedPnl / totalAssetCost) * 100 : 0;
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: rgba(255,255,255,0.4); }
+        ::-webkit-scrollbar-thumb { background: linear-gradient(#38BDF8, #F472B6); border-radius: 999px; }
 
-    // 3. Realized PNL (จากประวัติที่กรองแล้ว)
-    const realizedPnl = filteredHistory.reduce((sum, tx) => {
-      return sum + convertToBase(Number(tx.profit), tx.currency);
-    }, 0);
+        /* Print Styles */
+        @media print {
+            body * { visibility: hidden; }
+            #print-area, #print-area * { visibility: visible; }
+            #print-area {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                background: white !important;
+                color: black !important;
+                padding: 16px;
+                box-shadow: none !important;
+                border: none !important;
+            }
+            .no-print { display: none !important; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Animated Sky, Clouds & Sakura Background -->
+    <div id="bg-container">
+        <div class="cloud cloud-1"></div>
+        <div class="cloud cloud-2"></div>
+        <div class="cloud cloud-3"></div>
+        <div class="cloud cloud-4"></div>
+        <div id="sakura-layer"></div>
+    </div>
 
-    return { 
-      totalAssetCost, totalAssetValue, totalPortfolioValue, 
-      totalCashBalance, totalInitialCapital,
-      unrealizedPnl, unrealizedPnlPercent, realizedPnl 
-    };
-  }, [holdings, filteredHistory, currencies, baseCurrency, filters]);
+    <!-- Notification Toast Container -->
+    <div id="toast-container" class="fixed top-4 right-4 z-[9999] flex flex-col gap-2 max-w-sm w-full px-4 pointer-events-none"></div>
 
-  // เตรียมข้อมูลกราฟ (อิงตามตัวกรอง)
-  const monthlyData = useMemo(() => {
-    const months = {};
-    filteredHistory.forEach(tx => {
-      const month = tx.date.substring(0, 7);
-      if (!months[month]) months[month] = { name: month, profit: 0 };
-      months[month].profit += convertToBase(Number(tx.profit), tx.currency);
-    });
-    return Object.values(months).sort((a, b) => a.name.localeCompare(b.name));
-  }, [filteredHistory, currencies, baseCurrency]);
+    <!-- Main App Wrapper -->
+    <div class="relative z-10 min-h-screen flex flex-col">
 
-  const pnlByTypeData = useMemo(() => {
-    const types = {};
-    filteredHistory.forEach(tx => {
-      const profitInBase = convertToBase(Number(tx.profit), tx.currency);
-      if (profitInBase > 0) {
-        if (!types[tx.type]) types[tx.type] = { name: TRADE_TYPES.find(t=>t.id === tx.type)?.label || tx.type, value: 0 };
-        types[tx.type].value += profitInBase;
-      }
-    });
-    return Object.values(types);
-  }, [filteredHistory, currencies, baseCurrency]);
-
-  const allocationData = useMemo(() => {
-    const data = holdings.map(h => ({
-      name: h.symbol,
-      value: convertToBase(h.currentPrice * h.quantity, h.currency)
-    }));
-    // เพิ่มสัดส่วนเงินสดด้วย
-    data.push({ name: 'CASH', value: summary.totalCashBalance });
-    return data.filter(d => d.value > 0);
-  }, [holdings, summary.totalCashBalance, currencies, baseCurrency]);
-
-  const handleAddHolding = (e) => {
-    e.preventDefault();
-    if (!newHolding.symbol || !newHolding.avgCost || !newHolding.quantity) return;
-    setHoldings([...holdings, { 
-      id: Date.now(), 
-      symbol: newHolding.symbol.toUpperCase(), 
-      avgCost: Number(newHolding.avgCost), 
-      quantity: Number(newHolding.quantity), 
-      currentPrice: Number(newHolding.currentPrice || newHolding.avgCost),
-      currency: newHolding.currency
-    }]);
-    setNewHolding({ symbol: '', avgCost: '', quantity: '', currentPrice: '', currency: baseCurrency });
-  };
-
-  const handleAddHistory = (e) => {
-    e.preventDefault();
-    if (!newHistory.date || !newHistory.symbol || !newHistory.profit) return;
-    setHistory([...history, { 
-      id: Date.now(), 
-      ...newHistory,
-      symbol: newHistory.symbol.toUpperCase(),
-      profit: Number(newHistory.profit) 
-    }]);
-    setNewHistory({ date: '', symbol: '', type: 'capital_gain', openPrice: '', closePrice: '', profit: '', currency: baseCurrency });
-  };
-
-  const handleCurrencyUpdate = (symbol, field, value) => {
-    setCurrencies(prev => prev.map(c => c.symbol === symbol ? { ...c, [field]: Number(value) } : c));
-  };
-
-  return (
-    <div className="min-h-screen bg-slate-50 text-slate-800 font-sans selection:bg-amber-200">
-      
-      {/* Navbar / Header */}
-      <nav className="sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b border-amber-200 shadow-sm">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col md:flex-row md:items-center justify-between h-auto md:h-16 py-4 md:py-0 gap-4">
-            <div className="flex items-center gap-3">
-              <div className="p-2 bg-gradient-to-br from-amber-400 to-yellow-500 rounded-lg shadow-lg shadow-amber-500/30 text-white">
-                <Gem className="w-6 h-6" />
-              </div>
-              <span className="text-xl font-extrabold bg-gradient-to-r from-amber-500 via-amber-400 to-cyan-500 text-transparent bg-clip-text uppercase tracking-wider">
-                Diamondusk Heaven
-              </span>
-            </div>
-            
-            {/* Tabs */}
-            <div className="flex overflow-x-auto space-x-1 pb-2 md:pb-0 scrollbar-hide">
-              {[
-                { id: 'dashboard', icon: LayoutDashboard, label: 'Overview' },
-                { id: 'holdings', icon: Wallet, label: 'Holdings' },
-                { id: 'history', icon: History, label: 'History' },
-                { id: 'cash', icon: DollarSign, label: 'Cash & Rates' },
-              ].map(tab => (
-                <button
-                  key={tab.id}
-                  onClick={() => setActiveTab(tab.id)}
-                  className={`px-4 py-2 rounded-full text-sm font-semibold transition-all duration-300 flex items-center gap-2 whitespace-nowrap ${
-                    activeTab === tab.id 
-                      ? 'bg-gradient-to-r from-cyan-50 to-amber-50 text-amber-600 border border-amber-200 shadow-inner' 
-                      : 'text-slate-500 hover:text-cyan-600 hover:bg-slate-100 border border-transparent'
-                  }`}
-                >
-                  <tab.icon className="w-4 h-4" />
-                  {tab.label}
-                </button>
-              ))}
-            </div>
-          </div>
-        </div>
-      </nav>
-
-      {/* Global Filter Bar (Visible mainly for Dashboard/History) */}
-      {(activeTab === 'dashboard' || activeTab === 'history') && (
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6">
-          <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex flex-wrap gap-4 items-end">
-            <div className="flex items-center gap-2 w-full mb-2 text-sm font-bold text-slate-600">
-              <Filter className="w-4 h-4" /> ตัวกรองข้อมูล (Filters)
-            </div>
-            <div className="flex-1 min-w-[200px] relative">
-              <label className="block text-xs text-slate-500 mb-1">ค้นหาสินทรัพย์ (Asset)</label>
-              <Search className="w-4 h-4 absolute bottom-3 left-3 text-slate-400" />
-              <input 
-                type="text" 
-                value={filters.asset} 
-                onChange={(e) => setFilters({...filters, asset: e.target.value})}
-                placeholder="เช่น BTC, AAPL" 
-                className="w-full bg-slate-50 border border-slate-200 rounded-lg pl-9 pr-3 py-2 focus:outline-none focus:ring-2 focus:ring-amber-400 focus:border-transparent transition-all"
-              />
-            </div>
-            <div className="flex-1 min-w-[150px]">
-              <label className="block text-xs text-slate-500 mb-1">ตั้งแต่วันที่ (From Date)</label>
-              <input 
-                type="date" 
-                value={filters.dateFrom} 
-                onChange={(e) => setFilters({...filters, dateFrom: e.target.value})}
-                className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-amber-400 focus:border-transparent transition-all"
-              />
-            </div>
-            <div className="flex-1 min-w-[150px]">
-              <label className="block text-xs text-slate-500 mb-1">ถึงวันที่ (To Date)</label>
-              <input 
-                type="date" 
-                value={filters.dateTo} 
-                onChange={(e) => setFilters({...filters, dateTo: e.target.value})}
-                className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-amber-400 focus:border-transparent transition-all"
-              />
-            </div>
-            {(filters.asset || filters.dateFrom || filters.dateTo) && (
-              <button 
-                onClick={() => setFilters({ asset: '', dateFrom: '', dateTo: '' })}
-                className="px-4 py-2 text-sm text-rose-500 bg-rose-50 hover:bg-rose-100 rounded-lg font-medium transition-colors"
-              >
-                ล้างตัวกรอง
-              </button>
-            )}
-          </div>
-        </div>
-      )}
-
-      {/* Main Content */}
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-        
-        {activeTab === 'dashboard' && (
-          <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
-            {/* Summary Cards */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-              
-              {/* Card 1: Total Portfolio Value */}
-              <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-lg shadow-slate-200/50 relative overflow-hidden group">
-                <div className="absolute top-0 right-0 -mt-4 -mr-4 w-24 h-24 bg-amber-100 rounded-full blur-2xl group-hover:bg-amber-200 transition-all opacity-50"></div>
-                <div className="flex items-center justify-between mb-4 relative">
-                  <h3 className="text-slate-500 text-sm font-bold">มูลค่าพอร์ตสุทธิ (Total Portfolio)</h3>
-                  <Wallet className="w-5 h-5 text-amber-500" />
-                </div>
-                <p className="text-3xl font-black text-slate-800 relative">{formatCurrency(summary.totalPortfolioValue)}</p>
-                <div className="text-xs mt-2 text-slate-500 flex justify-between relative">
-                  <span>สินทรัพย์: {formatCurrency(summary.totalAssetValue)}</span>
-                  <span>เงินสด: {formatCurrency(summary.totalCashBalance)}</span>
-                </div>
-              </div>
-
-              {/* Card 2: Unrealized PNL */}
-              <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-lg shadow-cyan-100/50 relative overflow-hidden group">
-                <div className="absolute top-0 right-0 -mt-4 -mr-4 w-24 h-24 bg-cyan-100 rounded-full blur-2xl group-hover:bg-cyan-200 transition-all opacity-50"></div>
-                <div className="flex items-center justify-between mb-4 relative">
-                  <h3 className="text-slate-500 text-sm font-bold">Unrealized PNL (สินทรัพย์)</h3>
-                  <Gem className="w-5 h-5 text-cyan-500" />
-                </div>
-                <p className={`text-3xl font-black relative ${summary.unrealizedPnl >= 0 ? 'text-cyan-600' : 'text-rose-500'}`}>
-                  {summary.unrealizedPnl >= 0 ? '+' : ''}{formatCurrency(summary.unrealizedPnl)}
-                </p>
-                <p className={`text-sm mt-2 flex items-center gap-1 font-semibold relative ${summary.unrealizedPnlPercent >= 0 ? 'text-cyan-600' : 'text-rose-500'}`}>
-                  {summary.unrealizedPnlPercent >= 0 ? <TrendingUp className="w-4 h-4"/> : <TrendingDown className="w-4 h-4"/>}
-                  {summary.unrealizedPnlPercent.toFixed(2)}% เทียบกับต้นทุนสินทรัพย์
-                </p>
-              </div>
-
-              {/* Card 3: Realized PNL */}
-              <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-lg shadow-emerald-100/50 relative overflow-hidden group">
-                 <div className="absolute top-0 right-0 -mt-4 -mr-4 w-24 h-24 bg-emerald-100 rounded-full blur-2xl group-hover:bg-emerald-200 transition-all opacity-50"></div>
-                <div className="flex items-center justify-between mb-4 relative">
-                  <h3 className="text-slate-500 text-sm font-bold">Realized PNL (กำไรที่รับรู้)</h3>
-                  <Coins className="w-5 h-5 text-emerald-500" />
-                </div>
-                <p className={`text-3xl font-black relative ${summary.realizedPnl >= 0 ? 'text-emerald-600' : 'text-rose-500'}`}>
-                  {summary.realizedPnl >= 0 ? '+' : ''}{formatCurrency(summary.realizedPnl)}
-                </p>
-                <p className="text-sm mt-2 text-slate-500 relative">อิงจากตัวกรองประวัติการเทรด</p>
-              </div>
-
-              {/* Card 4: Trade Count & Capital */}
-              <div className="bg-gradient-to-br from-slate-800 to-slate-900 p-6 rounded-2xl shadow-xl relative overflow-hidden text-white">
-                <div className="absolute top-0 right-0 -mt-4 -mr-4 w-24 h-24 bg-white/10 rounded-full blur-2xl"></div>
-                <div className="flex items-center justify-between mb-4 relative">
-                  <h3 className="text-slate-300 text-sm font-medium">เงินต้นรวม (Total Initial Capital)</h3>
-                  <DollarSign className="w-5 h-5 text-slate-300" />
-                </div>
-                <p className="text-3xl font-bold relative">{formatCurrency(summary.totalInitialCapital)}</p>
-                <p className="text-sm mt-2 text-slate-400 relative">รายการเทรด: <span className="text-amber-400 font-bold">{filteredHistory.length}</span> ครั้ง</p>
-              </div>
-
-            </div>
-
-            {/* Charts Area */}
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              
-              {/* Bar Chart: Monthly Performance */}
-              <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
-                <h3 className="text-lg font-bold text-slate-700 mb-6 flex items-center gap-2">
-                  <BarChart className="w-5 h-5 text-amber-500" /> ผลกำไรรายเดือน (Realized PNL)
-                </h3>
-                <div className="h-80">
-                  <ResponsiveContainer width="100%" height="100%">
-                    <BarChart data={monthlyData}>
-                      <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
-                      <XAxis dataKey="name" stroke="#64748b" tick={{fill: '#64748b', fontSize: 12}} />
-                      <YAxis stroke="#64748b" tick={{fill: '#64748b', fontSize: 12}} tickFormatter={(val) => new Intl.NumberFormat('en-US', {notation: "compact", compactDisplay: "short"}).format(val)} />
-                      <Tooltip 
-                        contentStyle={{ backgroundColor: '#fff', borderColor: '#e2e8f0', borderRadius: '8px', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }}
-                        formatter={(value) => formatCurrency(value)}
-                      />
-                      <Bar dataKey="profit" radius={[4, 4, 0, 0]}>
-                        {monthlyData.map((entry, index) => (
-                          <Cell key={`cell-${index}`} fill={entry.profit >= 0 ? COLORS.success : COLORS.danger} />
-                        ))}
-                      </Bar>
-                    </BarChart>
-                  </ResponsiveContainer>
-                </div>
-              </div>
-
-              {/* Pie Charts Container */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+        <!-- ========================================== -->
+        <!-- 1. AUTHENTICATION / LOGIN OVERLAY          -->
+        <!-- ========================================== -->
+        <div id="auth-screen" class="flex-1 flex items-center justify-center p-4">
+            <div class="y2k-card w-full max-w-md p-6 sm:p-8 relative overflow-hidden">
+                <!-- Decorative Y2K Sparkle Badge -->
+                <div class="absolute -top-6 -right-6 w-24 h-24 bg-gradient-to-br from-sky-300 to-pink-300 rounded-full opacity-40 blur-xl"></div>
                 
-                {/* Pie Chart: PNL by Type */}
-                <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col">
-                  <h3 className="text-base font-bold text-slate-700 mb-2 flex items-center gap-2">
-                    <PieChartIcon className="w-4 h-4 text-cyan-500" /> สัดส่วนกำไรตามประเภท
-                  </h3>
-                  <div className="flex-1 min-h-[200px]">
-                    <ResponsiveContainer width="100%" height="100%">
-                      <PieChart>
-                        <Pie data={pnlByTypeData} cx="50%" cy="50%" innerRadius={45} outerRadius={75} paddingAngle={5} dataKey="value">
-                          {pnlByTypeData.map((entry, index) => {
-                            const color = TRADE_TYPES.find(t => t.label === entry.name)?.color || COLORS.gold;
-                            return <Cell key={`cell-${index}`} fill={color} />;
-                          })}
-                        </Pie>
-                        <Tooltip 
-                          formatter={(value) => formatCurrency(value)}
-                          contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 10px 15px -3px rgb(0 0 0 / 0.1)' }}
-                        />
-                      </PieChart>
-                    </ResponsiveContainer>
-                  </div>
-                  <div className="mt-4 text-xs space-y-2">
-                    {pnlByTypeData.map((entry, index) => {
-                       const color = TRADE_TYPES.find(t => t.label === entry.name)?.color || COLORS.gold;
-                       return (
-                         <div key={index} className="flex justify-between items-center bg-slate-50 p-2 rounded-lg">
-                           <div className="flex items-center gap-2">
-                             <div className="w-3 h-3 rounded-full shadow-sm" style={{ backgroundColor: color }}></div>
-                             <span className="text-slate-600 font-medium">{entry.name}</span>
-                           </div>
-                           <span className="text-slate-800 font-bold">{formatCurrency(entry.value)}</span>
-                         </div>
-                       )
-                    })}
-                  </div>
+                <div class="text-center mb-6">
+                    <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-br from-sky-400 to-pink-400 text-white shadow-lg mb-3">
+                        <i class="fa-solid fa-stethoscope text-3xl"></i>
+                    </div>
+                    <h1 class="text-2xl sm:text-3xl font-bold bg-gradient-to-r from-sky-600 to-pink-500 bg-clip-text text-transparent">
+                        คลินิกเวชกรรม
+                    </h1>
+                    <h2 class="text-lg sm:text-xl font-semibold text-pink-600">
+                        แพทย์ยตนา - หมอเพชร
+                    </h2>
+                    <p class="text-xs text-slate-500 mt-1">ระบบบริหารจัดการคลินิกแบบครบวงจร</p>
                 </div>
 
-                {/* Pie Chart: Asset Allocation */}
-                <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col">
-                  <h3 className="text-base font-bold text-slate-700 mb-2 flex items-center gap-2">
-                    <PieChartIcon className="w-4 h-4 text-amber-500" /> สัดส่วนพอร์ตโฟลิโอ
-                  </h3>
-                  <div className="flex-1 min-h-[200px]">
-                    <ResponsiveContainer width="100%" height="100%">
-                      <PieChart>
-                        <Pie data={allocationData} cx="50%" cy="50%" innerRadius={0} outerRadius={75} paddingAngle={2} dataKey="value">
-                          {allocationData.map((entry, index) => (
-                            <Cell key={`cell-${index}`} fill={entry.name === 'CASH' ? COLORS.success : Object.values(COLORS)[index % 6]} />
-                          ))}
-                        </Pie>
-                        <Tooltip 
-                          formatter={(value) => formatCurrency(value)}
-                          contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 10px 15px -3px rgb(0 0 0 / 0.1)' }}
-                        />
-                      </PieChart>
-                    </ResponsiveContainer>
-                  </div>
-                  <div className="mt-4 text-xs space-y-2 max-h-32 overflow-y-auto pr-2 custom-scrollbar">
-                    {allocationData.sort((a,b)=>b.value - a.value).map((entry, index) => (
-                         <div key={index} className="flex justify-between items-center bg-slate-50 p-2 rounded-lg">
-                           <div className="flex items-center gap-2">
-                             <div className="w-3 h-3 rounded-full shadow-sm" style={{ backgroundColor: entry.name === 'CASH' ? COLORS.success : Object.values(COLORS)[index % 6] }}></div>
-                             <span className="text-slate-600 font-bold">{entry.name}</span>
-                           </div>
-                           <span className="text-slate-800 font-bold">{(entry.value / summary.totalPortfolioValue * 100).toFixed(1)}%</span>
-                         </div>
-                       ))}
-                  </div>
+                <!-- Auth Tabs -->
+                <div class="flex bg-white/60 p-1 rounded-2xl mb-5 border border-white">
+                    <button id="tab-login" onclick="switchAuthTab('login')" class="flex-1 py-2 rounded-xl text-sm font-semibold transition-all bg-gradient-to-r from-sky-400 to-pink-400 text-white shadow">
+                        เข้าสู่ระบบ
+                    </button>
+                    <button id="tab-register" onclick="switchAuthTab('register')" class="flex-1 py-2 rounded-xl text-sm font-semibold transition-all text-slate-600">
+                        ลงทะเบียนใหม่
+                    </button>
                 </div>
 
-              </div>
-            </div>
-          </div>
-        )}
-
-        {activeTab === 'holdings' && (
-          <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
-            <div className="bg-white rounded-2xl border border-slate-200 shadow-lg overflow-hidden">
-              <div className="p-6 border-b border-slate-100 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-gradient-to-r from-amber-50 to-white">
-                <div>
-                  <h2 className="text-xl font-black text-amber-600">พอร์ตการลงทุน (Holdings)</h2>
-                  <p className="text-sm text-slate-500 mt-1">บันทึกต้นทุนและอัปเดตราคาปัจจุบันเพื่อดู Unrealized PNL (มูลค่าแสดงใน {baseCurrency})</p>
-                </div>
-              </div>
-              
-              {/* Add Holding Form */}
-              <div className="p-6 bg-slate-50 border-b border-slate-200">
-                <form onSubmit={handleAddHolding} className="flex flex-wrap gap-4 items-end">
-                  <div className="flex-1 min-w-[120px]">
-                    <label className="block text-xs font-bold text-slate-600 mb-1">สินทรัพย์ (Asset)</label>
-                    <input type="text" required value={newHolding.symbol} onChange={e=>setNewHolding({...newHolding, symbol: e.target.value})} className="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-400" placeholder="e.g. BTC" />
-                  </div>
-                  <div className="w-24">
-                    <label className="block text-xs font-bold text-slate-600 mb-1">สกุลเงิน</label>
-                    <select value={newHolding.currency} onChange={e=>setNewHolding({...newHolding, currency: e.target.value})} className="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-400">
-                      {currencies.map(c => <option key={c.symbol} value={c.symbol}>{c.symbol}</option>)}
-                    </select>
-                  </div>
-                  <div className="flex-1 min-w-[120px]">
-                    <label className="block text-xs font-bold text-slate-600 mb-1">ราคาเฉลี่ย</label>
-                    <input type="number" step="any" required value={newHolding.avgCost} onChange={e=>setNewHolding({...newHolding, avgCost: e.target.value})} className="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-400" placeholder="0.00" />
-                  </div>
-                  <div className="flex-1 min-w-[100px]">
-                    <label className="block text-xs font-bold text-slate-600 mb-1">จำนวน</label>
-                    <input type="number" step="any" required value={newHolding.quantity} onChange={e=>setNewHolding({...newHolding, quantity: e.target.value})} className="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-400" placeholder="0.00" />
-                  </div>
-                  <div className="flex-1 min-w-[120px]">
-                    <label className="block text-xs font-bold text-slate-600 mb-1">ราคาปัจจุบัน</label>
-                    <input type="number" step="any" value={newHolding.currentPrice} onChange={e=>setNewHolding({...newHolding, currentPrice: e.target.value})} className="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-slate-800 focus:outline-none focus:ring-2 focus:ring-cyan-400" placeholder="(ตัวเลือก)" />
-                  </div>
-                  <button type="submit" className="px-6 py-2 bg-amber-500 hover:bg-amber-600 text-white font-bold rounded-lg shadow-md shadow-amber-500/30 transition-all flex items-center gap-2">
-                    <Plus className="w-4 h-4" /> เพิ่ม
-                  </button>
+                <!-- Login Form -->
+                <form id="login-form" onsubmit="handleLogin(event)" class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-1">Username</label>
+                        <div class="relative">
+                            <i class="fa-solid fa-user absolute left-3.5 top-3.5 text-sky-400"></i>
+                            <input type="text" id="login-username" required class="y2k-input w-full pl-10 pr-4 py-2.5 text-sm" placeholder="กรอกชื่อผู้ใช้งาน">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-1">Password</label>
+                        <div class="relative">
+                            <i class="fa-solid fa-lock absolute left-3.5 top-3.5 text-pink-400"></i>
+                            <input type="password" id="login-password" required class="y2k-input w-full pl-10 pr-4 py-2.5 text-sm" placeholder="กรอกรหัสผ่าน">
+                        </div>
+                    </div>
+                    <button type="submit" class="y2k-btn-primary w-full py-3 rounded-xl font-semibold text-base mt-2">
+                        <i class="fa-solid fa-right-to-bracket mr-2"></i> เข้าสู่ระบบคลินิก
+                    </button>
                 </form>
-              </div>
 
-              {/* Holdings Table */}
-              <div className="overflow-x-auto">
-                <table className="w-full text-left border-collapse">
-                  <thead>
-                    <tr className="bg-slate-100 text-slate-600 text-sm">
-                      <th className="p-4 font-bold border-b border-slate-200">Asset</th>
-                      <th className="p-4 font-bold border-b border-slate-200 text-right">Avg Cost</th>
-                      <th className="p-4 font-bold border-b border-slate-200 text-right">Quantity</th>
-                      <th className="p-4 font-bold border-b border-slate-200 text-right">Current Price</th>
-                      <th className="p-4 font-bold border-b border-slate-200 text-right bg-amber-50">Value ({baseCurrency})</th>
-                      <th className="p-4 font-bold border-b border-slate-200 text-right bg-amber-50">Unrealized PNL ({baseCurrency})</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-100">
-                    {holdings.filter(h => h.symbol.toLowerCase().includes(filters.asset.toLowerCase())).map((item) => {
-                      const costOriginal = item.avgCost * item.quantity;
-                      const valueOriginal = item.currentPrice * item.quantity;
-                      
-                      const costBase = convertToBase(costOriginal, item.currency);
-                      const valueBase = convertToBase(valueOriginal, item.currency);
-                      const pnlBase = valueBase - costBase;
-                      const pnlPercent = costBase > 0 ? (pnlBase / costBase) * 100 : 0;
-                      
-                      return (
-                        <tr key={item.id} className="hover:bg-slate-50 transition-colors">
-                          <td className="p-4 font-black text-slate-800 flex items-center gap-3">
-                            <div className="w-10 h-10 rounded-full bg-gradient-to-br from-amber-100 to-amber-200 flex items-center justify-center text-amber-700 shadow-sm border border-amber-300">
-                              {item.symbol.substring(0, 2)}
+                <!-- Register Form -->
+                <form id="register-form" onsubmit="handleRegister(event)" class="space-y-3 hidden">
+                    <div class="bg-sky-50/90 border border-sky-200 rounded-xl p-3 text-xs text-sky-800 space-y-1">
+                        <p class="font-semibold"><i class="fa-solid fa-circle-info mr-1"></i> เงื่อนไขการใช้งาน</p>
+                        <ul class="list-disc list-inside space-y-0.5 text-slate-600">
+                            <li>Username และ Password ต้องเป็นภาษาอังกฤษและตัวเลขเท่านั้น</li>
+                            <li>ผู้สมัครใช้งานคนแรกใช้ Username ว่า <span class="font-bold text-pink-600">Yottana</span></li>
+                        </ul>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-medium text-slate-700 mb-1">Username *</label>
+                            <input type="text" id="reg-username" required pattern="^[A-Za-z0-9]+$" title="ภาษาอังกฤษและตัวเลขเท่านั้น" class="y2k-input w-full px-3 py-2 text-sm" placeholder="A-Z, 0-9">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-slate-700 mb-1">Password *</label>
+                            <input type="password" id="reg-password" required pattern="^[A-Za-z0-9]+$" title="ภาษาอังกฤษและตัวเลขเท่านั้น" class="y2k-input w-full px-3 py-2 text-sm" placeholder="A-Z, 0-9">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-700 mb-1">ชื่อ-นามสกุล *</label>
+                        <input type="text" id="reg-fullname" required class="y2k-input w-full px-3 py-2 text-sm" placeholder="เช่น นพ.ยตนา รักษาดี">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-700 mb-1">ตำแหน่งงาน *</label>
+                        <select id="reg-role" required class="y2k-input w-full px-3 py-2 text-sm">
+                            <option value="แพทย์">แพทย์</option>
+                            <option value="พยาบาล">พยาบาล</option>
+                            <option value="เภสัชกร">เภสัชกร</option>
+                            <option value="เจ้าหน้าที่เวชระเบียน">เจ้าหน้าที่เวชระเบียน</option>
+                            <option value="ผู้ดูแลระบบ">ผู้ดูแลระบบ</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-700 mb-1">รหัสรับรอง</label>
+                        <input type="text" id="reg-certcode" class="y2k-input w-full px-3 py-2 text-sm" placeholder="กรอกรหัสรับรอง">
+                    </div>
+                    <button type="submit" class="y2k-btn-primary w-full py-2.5 rounded-xl font-semibold text-sm mt-2">
+                        <i class="fa-solid fa-user-plus mr-2"></i> ยืนยันการลงทะเบียน
+                    </button>
+                </form>
+
+                <!-- Supabase Status Badge -->
+                <div class="mt-5 pt-4 border-t border-white/60 flex items-center justify-between text-[11px] text-slate-500">
+                    <span class="flex items-center gap-1.5">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                        Supabase Key Ready
+                    </span>
+                    <button onclick="openSupabaseModal()" class="text-sky-600 hover:underline font-medium">
+                        ตั้งค่า URL
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- 2. MAIN CLINIC APPLICATION (PROTECTED)     -->
+        <!-- ========================================== -->
+        <div id="main-app" class="hidden flex-1 flex flex-col">
+            
+            <!-- Sticky Header -->
+            <header class="sticky top-0 z-40 bg-white/75 backdrop-blur-xl border-b-2 border-white shadow-sm">
+                <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <!-- Brand -->
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-400 to-pink-400 flex items-center justify-center text-white shadow">
+                                <i class="fa-solid fa-heart-pulse text-lg"></i>
                             </div>
                             <div>
-                              <div>{item.symbol}</div>
-                              <div className="text-xs font-normal text-slate-400 bg-slate-200 inline-block px-1 rounded">{item.currency}</div>
+                                <h1 class="text-sm sm:text-base font-bold bg-gradient-to-r from-sky-600 to-pink-600 bg-clip-text text-transparent leading-tight">
+                                    คลินิกเวชกรรมแพทย์ยตนา-หมอเพชร
+                                </h1>
+                                <p class="text-[11px] text-slate-500" id="header-user-info">ยินดีต้อนรับ</p>
                             </div>
-                          </td>
-                          <td className="p-4 text-right text-slate-600 font-medium">
-                            {new Intl.NumberFormat('en-US').format(item.avgCost)}
-                          </td>
-                          <td className="p-4 text-right text-slate-600 font-bold">{item.quantity}</td>
-                          <td className="p-4 text-right">
-                            <input 
-                              type="number" 
-                              className="w-24 bg-white border border-slate-300 rounded px-2 py-1 text-right font-bold text-cyan-600 focus:outline-none focus:ring-2 focus:ring-cyan-400"
-                              value={item.currentPrice}
-                              onChange={(e) => setHoldings(holdings.map(h => h.id === item.id ? { ...h, currentPrice: Number(e.target.value) } : h))}
-                            />
-                          </td>
-                          <td className="p-4 text-right font-black text-slate-800 bg-amber-50/30">{formatCurrency(valueBase)}</td>
-                          <td className={`p-4 text-right font-black bg-amber-50/30 ${pnlBase >= 0 ? 'text-cyan-600' : 'text-rose-500'}`}>
-                            {pnlBase >= 0 ? '+' : ''}{formatCurrency(pnlBase)}
-                            <div className="text-xs font-medium opacity-80 mt-1">{pnlBase >= 0 ? '+' : ''}{pnlPercent.toFixed(2)}%</div>
-                          </td>
-                        </tr>
-                      )
-                    })}
-                    {holdings.length === 0 && (
-                      <tr>
-                        <td colSpan="6" className="p-8 text-center text-slate-500">ไม่มีข้อมูลสินทรัพย์ กรุณาเพิ่มข้อมูล</td>
-                      </tr>
-                    )}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {activeTab === 'history' && (
-          <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
-            <div className="bg-white rounded-2xl border border-slate-200 shadow-lg overflow-hidden">
-              <div className="p-6 border-b border-slate-100 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-gradient-to-r from-cyan-50 to-white">
-                <div>
-                  <h2 className="text-xl font-black text-cyan-600">ประวัติการเทรด (Trading History)</h2>
-                  <p className="text-sm text-slate-500 mt-1">บันทึกรายละเอียดการเทรด รวมถึงราคาเปิด-ปิด (มูลค่า PNL แสดงใน {baseCurrency})</p>
-                </div>
-              </div>
-
-              {/* Add History Form */}
-              <div className="p-6 bg-slate-50 border-b border-slate-200">
-                <form onSubmit={handleAddHistory} className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-8 gap-4 items-end">
-                  <div className="col-span-2 lg:col-span-2">
-                    <label className="block text-xs font-bold text-slate-600 mb-1">วันที่</label>
-                    <input type="date" required value={newHistory.date} onChange={e=>setNewHistory({...newHistory, date: e.target.value})} className="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-slate-800 focus:outline-none focus:ring-2 focus:ring-cyan-400" />
-                  </div>
-                  <div className="col-span-2 lg:col-span-2">
-                    <label className="block text-xs font-bold text-slate-600 mb-1">สินทรัพย์</label>
-                    <input type="text" required value={newHistory.symbol} onChange={e=>setNewHistory({...newHistory, symbol: e.target.value})} className="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-slate-800 focus:outline-none focus:ring-2 focus:ring-cyan-400" placeholder="e.g. BTC" />
-                  </div>
-                  <div className="col-span-2 lg:col-span-2">
-                    <label className="block text-xs font-bold text-slate-600 mb-1">ประเภท</label>
-                    <select value={newHistory.type} onChange={e=>setNewHistory({...newHistory, type: e.target.value})} className="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-slate-800 focus:outline-none focus:ring-2 focus:ring-cyan-400">
-                      {TRADE_TYPES.map(t => <option key={t.id} value={t.id}>{t.label}</option>)}
-                    </select>
-                  </div>
-                  <div className="col-span-2 lg:col-span-1">
-                    <label className="block text-xs font-bold text-slate-600 mb-1">สกุลเงิน</label>
-                    <select value={newHistory.currency} onChange={e=>setNewHistory({...newHistory, currency: e.target.value})} className="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-slate-800 focus:outline-none focus:ring-2 focus:ring-cyan-400">
-                      {currencies.map(c => <option key={c.symbol} value={c.symbol}>{c.symbol}</option>)}
-                    </select>
-                  </div>
-                  
-                  <div className="col-span-2 lg:col-span-2">
-                    <label className="block text-xs font-bold text-slate-600 mb-1">ราคาเปิด (Open)</label>
-                    <input type="text" value={newHistory.openPrice} onChange={e=>setNewHistory({...newHistory, openPrice: e.target.value})} className="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-slate-800 focus:outline-none focus:ring-2 focus:ring-cyan-400" placeholder="เช่น 30000 หรือ -" />
-                  </div>
-                  <div className="col-span-2 lg:col-span-2">
-                    <label className="block text-xs font-bold text-slate-600 mb-1">ราคาปิด (Close)</label>
-                    <input type="text" value={newHistory.closePrice} onChange={e=>setNewHistory({...newHistory, closePrice: e.target.value})} className="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-slate-800 focus:outline-none focus:ring-2 focus:ring-cyan-400" placeholder="เช่น 35000 หรือ -" />
-                  </div>
-                  <div className="col-span-2 lg:col-span-2">
-                    <label className="block text-xs font-bold text-slate-600 mb-1">กำไร/ขาดทุนสุทธิ</label>
-                    <input type="number" step="any" required value={newHistory.profit} onChange={e=>setNewHistory({...newHistory, profit: e.target.value})} className="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-slate-800 focus:outline-none focus:ring-2 focus:ring-cyan-400" placeholder="ระบุตัวเลข" />
-                  </div>
-                  <div className="col-span-2 lg:col-span-2 flex items-end">
-                    <button type="submit" className="w-full px-4 py-2 bg-cyan-500 hover:bg-cyan-600 text-white font-bold rounded-lg shadow-md shadow-cyan-500/30 transition-all flex items-center justify-center gap-2">
-                      <Plus className="w-4 h-4" /> บันทึก
-                    </button>
-                  </div>
-                </form>
-              </div>
-
-              {/* History Table */}
-              <div className="overflow-x-auto">
-                <table className="w-full text-left border-collapse">
-                  <thead>
-                    <tr className="bg-slate-100 text-slate-600 text-sm">
-                      <th className="p-4 font-bold border-b border-slate-200">Date</th>
-                      <th className="p-4 font-bold border-b border-slate-200">Asset</th>
-                      <th className="p-4 font-bold border-b border-slate-200">Trade Type</th>
-                      <th className="p-4 font-bold border-b border-slate-200">Open <ArrowRight className="inline w-3 h-3 text-slate-400"/> Close</th>
-                      <th className="p-4 font-bold border-b border-slate-200 text-right">Original PNL</th>
-                      <th className="p-4 font-bold border-b border-slate-200 text-right bg-cyan-50">Base PNL ({baseCurrency})</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-100">
-                    {filteredHistory.sort((a,b)=> new Date(b.date) - new Date(a.date)).map((item) => {
-                      const typeInfo = TRADE_TYPES.find(t => t.id === item.type);
-                      const pnlBase = convertToBase(Number(item.profit), item.currency);
-                      return (
-                        <tr key={item.id} className="hover:bg-slate-50 transition-colors">
-                          <td className="p-4 text-slate-500 font-medium">{item.date}</td>
-                          <td className="p-4 font-black text-slate-800">
-                            {item.symbol}
-                            <span className="ml-2 text-[10px] bg-slate-200 text-slate-500 px-1 rounded">{item.currency}</span>
-                          </td>
-                          <td className="p-4">
-                            <span 
-                              className="px-2 py-1 rounded-full text-xs font-bold border"
-                              style={{ color: typeInfo?.color, backgroundColor: `${typeInfo?.color}15`, borderColor: `${typeInfo?.color}40` }}
-                            >
-                              {typeInfo?.label || item.type}
-                            </span>
-                          </td>
-                          <td className="p-4 text-slate-600 font-medium text-sm">
-                            <span className="text-slate-400">O:</span> {item.openPrice} <br/>
-                            <span className="text-slate-400">C:</span> {item.closePrice}
-                          </td>
-                          <td className={`p-4 text-right font-bold ${item.profit >= 0 ? 'text-emerald-500' : 'text-rose-500'}`}>
-                            {item.profit >= 0 ? '+' : ''}{new Intl.NumberFormat('en-US').format(item.profit)} <span className="text-xs font-normal text-slate-400">{item.currency}</span>
-                          </td>
-                          <td className={`p-4 text-right font-black bg-cyan-50/30 ${pnlBase >= 0 ? 'text-cyan-600' : 'text-rose-600'}`}>
-                            {pnlBase >= 0 ? '+' : ''}{formatCurrency(pnlBase)}
-                          </td>
-                        </tr>
-                      )
-                    })}
-                    {filteredHistory.length === 0 && (
-                      <tr>
-                        <td colSpan="6" className="p-8 text-center text-slate-500 font-medium">ไม่พบประวัติการเทรดที่ตรงกับเงื่อนไข</td>
-                      </tr>
-                    )}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {activeTab === 'cash' && (
-          <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500 max-w-4xl mx-auto">
-            
-            <div className="bg-white rounded-2xl border border-slate-200 shadow-lg p-6">
-              <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-8">
-                <div>
-                  <h2 className="text-xl font-black text-slate-800 flex items-center gap-2">
-                    <DollarSign className="w-6 h-6 text-emerald-500"/> จัดการเงินสดและอัตราแลกเปลี่ยน
-                  </h2>
-                  <p className="text-sm text-slate-500 mt-1">ตั้งค่าเงินต้น ยอดคงเหลือ และอัปเดตอัตราแลกเปลี่ยนเพื่อคำนวณมูลค่ารวม</p>
-                </div>
-                <div className="flex items-center gap-3 bg-slate-50 p-2 rounded-lg border border-slate-200">
-                  <label className="text-sm font-bold text-slate-600">สกุลเงินหลักพอร์ต (Base):</label>
-                  <select 
-                    value={baseCurrency} 
-                    onChange={e => setBaseCurrency(e.target.value)}
-                    className="bg-white border border-slate-300 text-slate-800 font-bold rounded-md px-3 py-1 focus:ring-2 focus:ring-emerald-400 outline-none"
-                  >
-                    {currencies.map(c => <option key={c.symbol} value={c.symbol}>{c.symbol}</option>)}
-                  </select>
-                </div>
-              </div>
-
-              <div className="space-y-4">
-                {currencies.map(currency => (
-                  <div key={currency.symbol} className="grid grid-cols-1 md:grid-cols-4 gap-4 p-4 border border-slate-100 rounded-xl bg-slate-50/50 hover:bg-slate-50 transition-colors items-center">
-                    <div className="col-span-1 flex items-center gap-3">
-                      <div className="w-12 h-12 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center font-black text-lg border border-emerald-200 shadow-sm">
-                        {currency.symbol}
-                      </div>
-                      <div>
-                        <div className="font-bold text-slate-800">{currency.symbol}</div>
-                        <div className="text-xs text-slate-500">
-                          {currency.symbol === baseCurrency ? 'Base Currency' : `1 ${currency.symbol} = ${currency.rate} THB`}
                         </div>
-                      </div>
-                    </div>
-                    
-                    <div className="col-span-1">
-                      <label className="block text-xs font-bold text-slate-500 mb-1">อัตราแลกเปลี่ยน (ต่อ THB)</label>
-                      <input 
-                        type="number" step="any"
-                        disabled={currency.symbol === 'THB'} // สมมติให้ THB เป็น Base เสมอสำหรับเรทอ้างอิง
-                        value={currency.rate}
-                        onChange={(e) => handleCurrencyUpdate(currency.symbol, 'rate', e.target.value)}
-                        className="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-slate-800 font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-400 disabled:bg-slate-100"
-                      />
+
+                        <!-- Logout -->
+                        <div class="flex items-center gap-2">
+                            <span id="live-clock" class="hidden sm:inline-block text-xs bg-sky-50 text-sky-700 px-3 py-1.5 rounded-full font-medium border border-sky-100"></span>
+                            <button onclick="logout()" class="px-3 py-1.5 rounded-xl bg-pink-50 hover:bg-pink-100 text-pink-600 text-xs font-semibold border border-pink-200 transition">
+                                <i class="fa-solid fa-right-from-bracket mr-1"></i> ออกจากระบบ
+                            </button>
+                        </div>
                     </div>
 
-                    <div className="col-span-1">
-                      <label className="block text-xs font-bold text-slate-500 mb-1">เงินต้น (Initial Capital)</label>
-                      <input 
-                        type="number" step="any"
-                        value={currency.initialCapital}
-                        onChange={(e) => handleCurrencyUpdate(currency.symbol, 'initialCapital', e.target.value)}
-                        className="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-slate-800 font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-400"
-                      />
+                    <!-- Horizontal Scrollable Navigation Pills -->
+                    <nav class="flex items-center gap-1.5 sm:gap-2 mt-2.5 overflow-x-auto pb-1 no-scrollbar" id="main-nav">
+                        <button data-tab="register-patient" onclick="switchTab('register-patient')" class="nav-pill whitespace-nowrap px-3 sm:px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-user-plus"></i> 1. ลงทะเบียนผู้ป่วย
+                        </button>
+                        <button data-tab="screening" onclick="switchTab('screening')" class="nav-pill whitespace-nowrap px-3 sm:px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-notes-medical"></i> 2. คัดกรอง/ซักประวัติ
+                        </button>
+                        <button data-tab="prescription" onclick="switchTab('prescription')" class="nav-pill whitespace-nowrap px-3 sm:px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-file-prescription"></i> 3. สั่งยา/รักษา/ใบรับรอง
+                        </button>
+                        <button data-tab="dispensing" onclick="switchTab('dispensing')" class="nav-pill whitespace-nowrap px-3 sm:px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-pills"></i> 4. จ่ายยา/สติกเกอร์
+                        </button>
+                        <button data-tab="inventory" onclick="switchTab('inventory')" class="nav-pill whitespace-nowrap px-3 sm:px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-boxes-stacked"></i> 5. สต็อกยา/เวชภัณฑ์
+                        </button>
+                        <button data-tab="finance" onclick="switchTab('finance')" class="nav-pill whitespace-nowrap px-3 sm:px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-chart-line"></i> 6. วิเคราะห์การเงิน
+                        </button>
+                        <button data-tab="history" onclick="switchTab('history')" class="nav-pill whitespace-nowrap px-3 sm:px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-clock-rotate-left"></i> 7. ประวัติการรักษา
+                        </button>
+                    </nav>
+                </div>
+            </header>
+
+            <!-- Content Container -->
+            <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6">
+
+                <!-- ========================================== -->
+                <!-- TAB 1: ลงทะเบียนผู้ป่วย (Bento Grid)         -->
+                <!-- ========================================== -->
+                <section id="tab-register-patient" class="tab-section space-y-4">
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+                        <!-- Form Card -->
+                        <div class="lg:col-span-8 y2k-card p-5 sm:p-6">
+                            <div class="flex items-center justify-between mb-4">
+                                <h2 class="text-lg font-bold text-sky-700 flex items-center gap-2">
+                                    <span class="w-8 h-8 rounded-lg bg-sky-100 flex items-center justify-center text-sky-600"><i class="fa-solid fa-id-card"></i></span>
+                                    ลงทะเบียนผู้ป่วยใหม่
+                                </h2>
+                                <span id="hn-preview" class="text-xs font-bold bg-gradient-to-r from-sky-500 to-pink-500 text-white px-3 py-1 rounded-full">HN: อัตโนมัติ (6 หลัก)</span>
+                            </div>
+
+                            <form id="patient-form" onsubmit="savePatient(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-3.5">
+                                <div class="sm:col-span-3">
+                                    <label class="block text-xs font-semibold text-slate-600 mb-1">คำนำหน้า *</label>
+                                    <select id="pt-title" required class="y2k-input w-full px-3 py-2 text-sm">
+                                        <option value="นาย">นาย</option>
+                                        <option value="นาง">นาง</option>
+                                        <option value="นางสาว">นางสาว</option>
+                                        <option value="ด.ช.">ด.ช.</option>
+                                        <option value="ด.ญ.">ด.ญ.</option>
+                                    </select>
+                                </div>
+                                <div class="sm:col-span-9">
+                                    <label class="block text-xs font-semibold text-slate-600 mb-1">ชื่อ-นามสกุล *</label>
+                                    <input type="text" id="pt-name" required class="y2k-input w-full px-3 py-2 text-sm" placeholder="ชื่อ นามสกุล">
+                                </div>
+                                <div class="sm:col-span-6">
+                                    <label class="block text-xs font-semibold text-slate-600 mb-1">รหัสบัตรประชาชน (13 หลัก) *</label>
+                                    <input type="text" id="pt-cid" required maxlength="13" pattern="^[0-9]{13}$" class="y2k-input w-full px-3 py-2 text-sm" placeholder="xxxxxxxxxxxxx">
+                                </div>
+                                <div class="sm:col-span-4">
+                                    <label class="block text-xs font-semibold text-slate-600 mb-1">วันเกิด *</label>
+                                    <input type="date" id="pt-dob" required onchange="calculateAgeFromDob()" class="y2k-input w-full px-3 py-2 text-sm">
+                                </div>
+                                <div class="sm:col-span-2">
+                                    <label class="block text-xs font-semibold text-slate-600 mb-1">อายุ (ปี)</label>
+                                    <input type="number" id="pt-age" readonly class="y2k-input w-full px-3 py-2 text-sm bg-slate-50 font-bold text-pink-600" placeholder="-">
+                                </div>
+                                <div class="sm:col-span-6">
+                                    <label class="block text-xs font-semibold text-slate-600 mb-1">เบอร์โทรติดต่อ *</label>
+                                    <input type="tel" id="pt-phone" required class="y2k-input w-full px-3 py-2 text-sm" placeholder="08x-xxx-xxxx">
+                                </div>
+                                <div class="sm:col-span-6">
+                                    <label class="block text-xs font-semibold text-slate-600 mb-1">บ้านเลขที่</label>
+                                    <input type="text" id="pt-house" class="y2k-input w-full px-3 py-2 text-sm" placeholder="บ้านเลขที่">
+                                </div>
+                                <div class="sm:col-span-2">
+                                    <label class="block text-xs font-semibold text-slate-600 mb-1">หมู่</label>
+                                    <input type="text" id="pt-moo" class="y2k-input w-full px-3 py-2 text-sm" placeholder="หมู่">
+                                </div>
+                                <div class="sm:col-span-3">
+                                    <label class="block text-xs font-semibold text-slate-600 mb-1">ตำบล</label>
+                                    <input type="text" id="pt-tambon" class="y2k-input w-full px-3 py-2 text-sm" placeholder="ตำบล">
+                                </div>
+                                <div class="sm:col-span-3">
+                                    <label class="block text-xs font-semibold text-slate-600 mb-1">อำเภอ</label>
+                                    <input type="text" id="pt-amphoe" class="y2k-input w-full px-3 py-2 text-sm" placeholder="อำเภอ">
+                                </div>
+                                <div class="sm:col-span-4">
+                                    <label class="block text-xs font-semibold text-slate-600 mb-1">จังหวัด</label>
+                                    <input type="text" id="pt-province" class="y2k-input w-full px-3 py-2 text-sm" placeholder="จังหวัด">
+                                </div>
+                                <div class="sm:col-span-12 flex justify-end gap-2 mt-2">
+                                    <button type="reset" onclick="document.getElementById('pt-age').value=''" class="y2k-btn-secondary px-5 py-2.5 rounded-xl text-sm font-semibold">ล้างข้อมูล</button>
+                                    <button type="submit" class="y2k-btn-primary px-6 py-2.5 rounded-xl text-sm font-semibold">
+                                        <i class="fa-solid fa-save mr-1.5"></i> บันทึกผู้ป่วย
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+
+                        <!-- Bento Summary & Recent List -->
+                        <div class="lg:col-span-4 flex flex-col gap-4">
+                            <div class="y2k-card p-5 bg-gradient-to-br from-sky-400/20 to-pink-400/20">
+                                <p class="text-xs font-semibold text-slate-600">จำนวนผู้ป่วยในระบบ</p>
+                                <h3 id="stat-total-patients" class="text-4xl font-bold text-pink-600 mt-1">0</h3>
+                                <p class="text-xs text-slate-500 mt-1"><i class="fa-solid fa-sparkles text-sky-500"></i> สร้าง HN 6 หลักอัตโนมัติไม่ซ้ำกัน</p>
+                            </div>
+                            <div class="y2k-card p-4 flex-1">
+                                <h3 class="text-sm font-bold text-slate-700 mb-3">ผู้ป่วยลงทะเบียนล่าสุด</h3>
+                                <div id="recent-patients-list" class="space-y-2 max-h-72 overflow-y-auto pr-1"></div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ========================================== -->
+                <!-- TAB 2: คัดกรอง ซักประวัติ และตรวจร่างกาย     -->
+                <!-- ========================================== -->
+                <section id="tab-screening" class="tab-section hidden space-y-4">
+                    <!-- Search Patient Card -->
+                    <div class="y2k-card p-4 sm:p-5">
+                        <div class="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center">
+                            <div class="flex-1 relative">
+                                <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 text-sky-400"></i>
+                                <input type="text" id="scr-search" oninput="searchPatientForScreening()" class="y2k-input w-full pl-10 pr-4 py-2 text-sm" placeholder="ค้นหาผู้ป่วยด้วย ชื่อ-นามสกุล, เลขบัตรประชาชน, หรือ HN...">
+                            </div>
+                            <button onclick="searchPatientForScreening()" class="y2k-btn-primary px-5 py-2 rounded-xl text-sm font-semibold">ค้นหา & เปิด Visit</button>
+                        </div>
+                        <div id="scr-search-results" class="mt-2 space-y-1.5 max-h-40 overflow-y-auto"></div>
                     </div>
 
-                    <div className="col-span-1">
-                      <label className="block text-xs font-bold text-slate-500 mb-1">ยอดคงเหลือ (Balance)</label>
-                      <input 
-                        type="number" step="any"
-                        value={currency.balance}
-                        onChange={(e) => handleCurrencyUpdate(currency.symbol, 'balance', e.target.value)}
-                        className="w-full bg-white border border-emerald-300 rounded-lg px-3 py-2 text-emerald-700 font-bold focus:outline-none focus:ring-2 focus:ring-emerald-500 shadow-inner"
-                      />
+                    <!-- Nested Sticky Header for Active Patient Visit -->
+                    <div id="active-patient-banner" class="hidden sticky top-[110px] z-30 y2k-card p-3 sm:p-4 bg-gradient-to-r from-sky-500/90 to-pink-500/90 text-white border-2 border-white shadow-lg">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 rounded-full bg-white/25 flex items-center justify-center font-bold text-lg">
+                                    <i class="fa-solid fa-user-injured"></i>
+                                </div>
+                                <div>
+                                    <div class="flex flex-wrap items-center gap-2">
+                                        <span id="ban-name" class="font-bold text-sm sm:text-base">-</span>
+                                        <span id="ban-hn" class="text-xs bg-white/25 px-2 py-0.5 rounded-full">HN: -</span>
+                                        <span id="ban-vn" class="text-xs bg-yellow-300 text-slate-900 font-bold px-2 py-0.5 rounded-full">VN: -</span>
+                                    </div>
+                                    <p id="ban-meta" class="text-xs text-white/90">อายุ - ปี | โทร -</p>
+                                </div>
+                            </div>
+                            <button onclick="pullPastHistory()" class="px-3 py-1.5 bg-white text-pink-600 rounded-xl text-xs font-bold shadow hover:bg-pink-50">
+                                <i class="fa-solid fa-clock-rotate-left mr-1"></i> ดึง Past History เดิม
+                            </button>
+                        </div>
                     </div>
-                  </div>
-                ))}
-              </div>
 
-              <div className="mt-6 flex justify-end">
-                <button 
-                  onClick={autoUpdateRates}
-                  className="px-6 py-2 bg-emerald-50 text-emerald-600 hover:bg-emerald-100 hover:text-emerald-700 font-bold rounded-lg border border-emerald-200 transition-all flex items-center gap-2"
-                >
-                  <RefreshCw className="w-4 h-4" /> ดึงอัตราแลกเปลี่ยนล่าสุด (จำลอง)
-                </button>
-              </div>
-            </div>
+                    <!-- Bento Screening Form -->
+                    <form id="screening-form" onsubmit="saveScreening(event)" class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+                        <!-- Vital Signs Bento -->
+                        <div class="lg:col-span-5 y2k-card p-5 space-y-3">
+                            <h3 class="text-sm font-bold text-sky-700"><i class="fa-solid fa-heart-pulse mr-1"></i> สัดส่วน & สัญญาณชีพ (Vital Signs)</h3>
+                            <div class="grid grid-cols-3 gap-2.5">
+                                <div>
+                                    <label class="text-[11px] font-semibold text-slate-600">น้ำหนัก (kg)</label>
+                                    <input type="number" step="0.1" id="scr-weight" oninput="calcBMI()" class="y2k-input w-full px-2.5 py-2 text-sm" placeholder="0.0">
+                                </div>
+                                <div>
+                                    <label class="text-[11px] font-semibold text-slate-600">ส่วนสูง (cm)</label>
+                                    <input type="number" step="0.1" id="scr-height" oninput="calcBMI()" class="y2k-input w-full px-2.5 py-2 text-sm" placeholder="0">
+                                </div>
+                                <div>
+                                    <label class="text-[11px] font-semibold text-slate-600">BMI (kg/m²)</label>
+                                    <input type="text" id="scr-bmi" readonly class="y2k-input w-full px-2.5 py-2 text-sm bg-pink-50 font-bold text-pink-600" placeholder="-">
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                                <div>
+                                    <label class="text-[11px] font-semibold text-slate-600">BT (°C)</label>
+                                    <input type="number" step="0.1" id="scr-bt" class="y2k-input w-full px-2.5 py-2 text-sm" placeholder="36.5">
+                                </div>
+                                <div>
+                                    <label class="text-[11px] font-semibold text-slate-600">BP (mmHg)</label>
+                                    <input type="text" id="scr-bp" class="y2k-input w-full px-2.5 py-2 text-sm" placeholder="120/80">
+                                </div>
+                                <div>
+                                    <label class="text-[11px] font-semibold text-slate-600">PR (bpm)</label>
+                                    <input type="number" id="scr-pr" class="y2k-input w-full px-2.5 py-2 text-sm" placeholder="72">
+                                </div>
+                                <div>
+                                    <label class="text-[11px] font-semibold text-slate-600">RR (/min)</label>
+                                    <input type="number" id="scr-rr" class="y2k-input w-full px-2.5 py-2 text-sm" placeholder="18">
+                                </div>
+                                <div>
+                                    <label class="text-[11px] font-semibold text-slate-600">SpO2 (%)</label>
+                                    <input type="number" id="scr-spo2" class="y2k-input w-full px-2.5 py-2 text-sm" placeholder="98">
+                                </div>
+                            </div>
+                        </div>
 
-            {/* Cash Summary */}
-            <div className="bg-gradient-to-r from-emerald-500 to-teal-500 rounded-2xl shadow-lg p-6 text-white flex flex-col sm:flex-row justify-between items-center">
-              <div>
-                <h3 className="text-emerald-100 font-bold mb-1">สรุปยอดเงินสดทั้งหมดในพอร์ต (อิงตาม {baseCurrency})</h3>
-                <p className="text-3xl font-black">{formatCurrency(summary.totalCashBalance)}</p>
-              </div>
-              <div className="mt-4 sm:mt-0 text-right">
-                <h3 className="text-emerald-100 font-medium mb-1">เงินต้นรวมทั้งหมด</h3>
-                <p className="text-xl font-bold">{formatCurrency(summary.totalInitialCapital)}</p>
-              </div>
-            </div>
-            
-          </div>
-        )}
+                        <!-- History & Diagnosis Bento -->
+                        <div class="lg:col-span-7 y2k-card p-5 space-y-3">
+                            <h3 class="text-sm font-bold text-pink-600"><i class="fa-solid fa-stethoscope mr-1"></i> ซักประวัติ ตรวจร่างกาย และวินิจฉัย</h3>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div>
+                                    <label class="text-xs font-semibold text-slate-600">Chief Complaint (CC)</label>
+                                    <textarea id="scr-cc" rows="2" class="y2k-input w-full px-3 py-2 text-sm" placeholder="อาการสำคัญที่มาตรวจ"></textarea>
+                                </div>
+                                <div>
+                                    <label class="text-xs font-semibold text-slate-600">Present Illness (PI)</label>
+                                    <textarea id="scr-pi" rows="2" class="y2k-input w-full px-3 py-2 text-sm" placeholder="ประวัติเจ็บป่วยปัจจุบัน"></textarea>
+                                </div>
+                                <div>
+                                    <label class="text-xs font-semibold text-slate-600">Past History (PH)</label>
+                                    <textarea id="scr-ph" rows="2" class="y2k-input w-full px-3 py-2 text-sm" placeholder="โรคประจำตัว / แพ้ยา"></textarea>
+                                </div>
+                                <div>
+                                    <label class="text-xs font-semibold text-slate-600">Family History (FH)</label>
+                                    <textarea id="scr-fh" rows="2" class="y2k-input w-full px-3 py-2 text-sm" placeholder="ประวัติครอบครัว"></textarea>
+                                </div>
+                                <div>
+                                    <label class="text-xs font-semibold text-slate-600">Physical Examination (PE)</label>
+                                    <textarea id="scr-pe" rows="2" class="y2k-input w-full px-3 py-2 text-sm" placeholder="ผลการตรวจร่างกาย"></textarea>
+                                </div>
+                                <div>
+                                    <label class="text-xs font-semibold text-slate-600">Diagnosis (Dx) *</label>
+                                    <textarea id="scr-dx" required rows="2" class="y2k-input w-full px-3 py-2 text-sm border-pink-300" placeholder="การวินิจฉัยโรค"></textarea>
+                                </div>
+                            </div>
+                            <div class="flex justify-end gap-2 pt-2">
+                                <button type="submit" class="y2k-btn-primary px-6 py-2.5 rounded-xl text-sm font-semibold">
+                                    <i class="fa-solid fa-paper-plane mr-1.5"></i> บันทึก & ส่งไปห้องสั่งยา
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </section>
 
-      </main>
+                <!-- ========================================== -->
+                <!-- TAB 3: สั่งยา การรักษา และหัตถการ + ใบรับรอง -->
+                <!-- ========================================== -->
+                <section id="tab-prescription" class="tab-section hidden space-y-4">
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+                        <!-- Left: Select Visit & Add Items -->
+                        <div class="lg:col-span-7 space-y-4">
+                            <div class="y2k-card p-4 sm:p-5">
+                                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                                    <h3 class="text-sm font-bold text-sky-700"><i class="fa-solid fa-user-check mr-1"></i> เลือก Visit ที่กำลังรักษา</h3>
+                                    <select id="rx-visit-select" onchange="loadVisitForRx()" class="y2k-input px-3 py-1.5 text-sm min-w-[240px]">
+                                        <option value="">-- เลือก Visit --</option>
+                                    </select>
+                                </div>
+                                <div id="rx-dx-display" class="bg-pink-50/80 border border-pink-200 rounded-xl p-3 text-sm text-pink-800">
+                                    <strong>Diagnosis:</strong> <span id="rx-dx-text">-</span>
+                                </div>
+                            </div>
+
+                            <!-- Add Drug Form -->
+                            <div class="y2k-card p-4 sm:p-5 space-y-3">
+                                <h3 class="text-sm font-bold text-slate-700"><i class="fa-solid fa-capsules text-pink-500 mr-1"></i> สั่งจ่ายยา / เวชภัณฑ์</h3>
+                                <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+                                    <div class="sm:col-span-6">
+                                        <label class="text-[11px] font-semibold text-slate-600">เลือกรายการยา</label>
+                                        <select id="rx-drug-select" onchange="onSelectRxDrug()" class="y2k-input w-full px-3 py-2 text-sm"></select>
+                                    </div>
+                                    <div class="sm:col-span-3">
+                                        <label class="text-[11px] font-semibold text-slate-600">จำนวน (เม็ด/หน่วย)</label>
+                                        <input type="number" id="rx-drug-qty" min="1" value="10" class="y2k-input w-full px-3 py-2 text-sm">
+                                    </div>
+                                    <div class="sm:col-span-3">
+                                        <label class="text-[11px] font-semibold text-slate-600">ราคาขาย/หน่วย</label>
+                                        <input type="number" id="rx-drug-price" class="y2k-input w-full px-3 py-2 text-sm">
+                                    </div>
+                                    <div class="sm:col-span-12">
+                                        <label class="text-[11px] font-semibold text-slate-600">วิธีใช้ยา (เลือกหรือกรอกเอง)</label>
+                                        <input type="text" id="rx-drug-usage" list="usage-presets" class="y2k-input w-full px-3 py-2 text-sm" placeholder="เช่น รับประทานครั้งละ 1 เม็ด วันละ 3 ครั้ง หลังอาหาร">
+                                        <datalist id="usage-presets">
+                                            <option value="รับประทานครั้งละ 1 เม็ด วันละ 3 ครั้ง หลังอาหาร เช้า กลางวัน เย็น">
+                                            <option value="รับประทานครั้งละ 1 เม็ด วันละ 1 ครั้ง ก่อนนอน">
+                                            <option value="รับประทานครั้งละ 1 เม็ด ทุก 6 ชั่วโมง เวลาปวดหรือมีไข้">
+                                        </datalist>
+                                    </div>
+                                </div>
+                                <button onclick="addDrugToRx()" class="y2k-btn-secondary w-full py-2 rounded-xl text-sm font-semibold">
+                                    <i class="fa-solid fa-plus mr-1"></i> เพิ่มรายการยา
+                                </button>
+                            </div>
+
+                            <!-- Add Service / Procedure -->
+                            <div class="y2k-card p-4 sm:p-5 space-y-3">
+                                <h3 class="text-sm font-bold text-slate-700"><i class="fa-solid fa-kit-medical text-sky-500 mr-1"></i> หัตถการ และค่าบริการ</h3>
+                                <div class="flex flex-col sm:flex-row gap-2.5">
+                                    <select id="rx-service-select" class="y2k-input flex-1 px-3 py-2 text-sm"></select>
+                                    <button onclick="addServiceToRx()" class="y2k-btn-secondary px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap">
+                                        <i class="fa-solid fa-plus mr-1"></i> เพิ่มค่าบริการ
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Right: Summary, Receipt A5 & Certificates A4 -->
+                        <div class="lg:col-span-5 space-y-4">
+                            <div class="y2k-card p-5">
+                                <h3 class="text-sm font-bold text-slate-700 mb-3">สรุปค่ารักษา & รายการสั่งจ่าย</h3>
+                                <div id="rx-items-list" class="space-y-2 max-h-60 overflow-y-auto mb-3 text-sm"></div>
+                                <div class="border-t border-pink-200 pt-3 flex items-center justify-between text-lg font-bold">
+                                    <span>ยอดรวมทั้งหมด</span>
+                                    <span id="rx-total-price" class="text-pink-600">0.00 บาท</span>
+                                </div>
+                                <button onclick="sendToDispensing()" class="y2k-btn-primary w-full py-2.5 rounded-xl text-sm font-semibold mt-3">
+                                    <i class="fa-solid fa-share-from-square mr-1.5"></i> บันทึก & ส่งไปห้องจ่ายยา
+                                </button>
+
+                                <!-- Print Buttons -->
+                                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 mt-3">
+                                    <button onclick="printReceiptA5()" class="px-2 py-2 bg-sky-100 hover:bg-sky-200 text-sky-800 rounded-xl text-xs font-semibold">
+                                        <i class="fa-solid fa-receipt block mb-1"></i> ใบเสร็จ (A5)
+                                    </button>
+                                    <button onclick="printMedCertA4('general')" class="px-2 py-2 bg-pink-100 hover:bg-pink-200 text-pink-800 rounded-xl text-xs font-semibold">
+                                        <i class="fa-solid fa-file-medical block mb-1"></i> ใบรับรองแพทย์ (A4)
+                                    </button>
+                                    <button onclick="printMedCertA4('driving')" class="px-2 py-2 bg-purple-100 hover:bg-purple-200 text-purple-800 rounded-xl text-xs font-semibold">
+                                        <i class="fa-solid fa-car block mb-1"></i> ใบรับรองขับรถ (A4)
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ========================================== -->
+                <!-- TAB 4: ระบบจ่ายยา และพิมพ์สติกเกอร์ยา        -->
+                <!-- ========================================== -->
+                <section id="tab-dispensing" class="tab-section hidden space-y-4">
+                    <div class="y2k-card p-5">
+                        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                            <h2 class="text-lg font-bold text-pink-600"><i class="fa-solid fa-pills mr-2"></i>ห้องจ่ายยา และพิมพ์สติกเกอร์ยา (ตัวอักษรอ่านง่ายสำหรับผู้สูงอายุ)</h2>
+                            <select id="disp-visit-select" onchange="loadVisitForDispensing()" class="y2k-input px-3 py-2 text-sm min-w-[260px]">
+                                <option value="">-- เลือก Visit ที่รอจ่ายยา --</option>
+                            </select>
+                        </div>
+                        <div id="disp-items-container" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+                        <div class="mt-5 flex justify-end">
+                            <button onclick="completeVisitDispensing()" class="y2k-btn-primary px-6 py-3 rounded-xl text-sm font-bold">
+                                <i class="fa-solid fa-check-circle mr-1.5"></i> ยืนยันจ่ายยาครบ & ปิดการรักษา
+                            </button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ========================================== -->
+                <!-- TAB 5: ระบบหลังบ้านจัดการสต็อกยาและเวชภัณฑ์  -->
+                <!-- ========================================== -->
+                <section id="tab-inventory" class="tab-section hidden space-y-4">
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="switchInvTab('drug')" class="inv-tab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-white text-pink-600 shadow">1. คลังยา (FEFO)</button>
+                        <button onclick="switchInvTab('supply')" class="inv-tab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-white/60 text-slate-600">2. เวชภัณฑ์</button>
+                        <button onclick="switchInvTab('service')" class="inv-tab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-white/60 text-slate-600">3. ค่าบริการ/หัตถการ</button>
+                    </div>
+
+                    <!-- Drug Stock Panel -->
+                    <div id="inv-drug" class="inv-panel y2k-card p-5 space-y-4">
+                        <form onsubmit="addDrugInventory(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+                            <input type="text" id="inv-d-generic" required class="y2k-input px-3 py-2 text-sm" placeholder="ชื่อสามัญของยา">
+                            <input type="text" id="inv-d-thai" required class="y2k-input px-3 py-2 text-sm" placeholder="ชื่อภาษาไทย">
+                            <input type="text" id="inv-d-usage" required class="y2k-input px-3 py-2 text-sm" placeholder="วิธีรับประทานตั้งต้น">
+                            <input type="text" id="inv-d-warn" class="y2k-input px-3 py-2 text-sm" placeholder="คำเตือน/ข้อควรระวัง">
+                            <input type="number" id="inv-d-qty" required class="y2k-input px-3 py-2 text-sm" placeholder="จำนวนคงเหลือ">
+                            <input type="date" id="inv-d-exp" required class="y2k-input px-3 py-2 text-sm" title="วันหมดอายุ">
+                            <input type="number" id="inv-d-alert" required class="y2k-input px-3 py-2 text-sm" placeholder="แจ้งเตือนเมื่อต่ำกว่า">
+                            <input type="number" step="0.01" id="inv-d-cost" required class="y2k-input px-3 py-2 text-sm" placeholder="ราคาต้นทุน">
+                            <input type="number" step="0.01" id="inv-d-price" required class="y2k-input px-3 py-2 text-sm" placeholder="ราคาขาย">
+                            <button type="submit" class="y2k-btn-primary rounded-xl text-sm font-semibold">+ บันทึกยา</button>
+                        </form>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-sm text-left">
+                                <thead class="bg-sky-50 text-sky-800 text-xs">
+                                    <tr>
+                                        <th class="p-2.5 rounded-l-lg">ชื่อสามัญ / ชื่อไทย</th>
+                                        <th class="p-2.5">คงเหลือ</th>
+                                        <th class="p-2.5">วันหมดอายุ (FEFO)</th>
+                                        <th class="p-2.5">ต้นทุน / ขาย</th>
+                                        <th class="p-2.5 rounded-r-lg">สถานะ</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="inv-drug-table" class="divide-y divide-white"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Supply Panel -->
+                    <div id="inv-supply" class="inv-panel hidden y2k-card p-5 space-y-4">
+                        <form onsubmit="addSupplyInventory(event)" class="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+                            <input type="text" id="inv-s-name" required class="y2k-input px-3 py-2 text-sm" placeholder="รายการเวชภัณฑ์">
+                            <input type="number" id="inv-s-qty" required class="y2k-input px-3 py-2 text-sm" placeholder="จำนวน">
+                            <input type="date" id="inv-s-exp" required class="y2k-input px-3 py-2 text-sm">
+                            <input type="number" step="0.01" id="inv-s-cost" required class="y2k-input px-3 py-2 text-sm" placeholder="ต้นทุน">
+                            <input type="number" step="0.01" id="inv-s-price" required class="y2k-input px-3 py-2 text-sm" placeholder="ราคาขาย">
+                            <button type="submit" class="y2k-btn-primary rounded-xl text-sm font-semibold">+ บันทึกเวชภัณฑ์</button>
+                        </form>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-sm text-left">
+                                <thead class="bg-pink-50 text-pink-800 text-xs">
+                                    <tr>
+                                        <th class="p-2.5">รายการเวชภัณฑ์</th>
+                                        <th class="p-2.5">คงเหลือ</th>
+                                        <th class="p-2.5">วันหมดอายุ</th>
+                                        <th class="p-2.5">ต้นทุน / ขาย</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="inv-supply-table" class="divide-y divide-white"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Service Panel -->
+                    <div id="inv-service" class="inv-panel hidden y2k-card p-5 space-y-4">
+                        <form onsubmit="addServiceInventory(event)" class="flex flex-col sm:flex-row gap-3">
+                            <input type="text" id="inv-srv-name" required class="y2k-input flex-1 px-3 py-2 text-sm" placeholder="ชื่อค่าบริการ / หัตถการ">
+                            <input type="number" step="0.01" id="inv-srv-price" required class="y2k-input w-full sm:w-40 px-3 py-2 text-sm" placeholder="ราคา (บาท)">
+                            <button type="submit" class="y2k-btn-primary px-6 py-2 rounded-xl text-sm font-semibold">+ บันทึกค่าบริการ</button>
+                        </form>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-sm text-left">
+                                <thead class="bg-purple-50 text-purple-800 text-xs">
+                                    <tr>
+                                        <th class="p-2.5">ชื่อค่าบริการ</th>
+                                        <th class="p-2.5">ราคา (บาท)</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="inv-service-table" class="divide-y divide-white"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ========================================== -->
+                <!-- TAB 6: ระบบหลังบ้านวิเคราะห์การเงิน          -->
+                <!-- ========================================== -->
+                <section id="tab-finance" class="tab-section hidden space-y-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                        <div class="y2k-card p-5">
+                            <p class="text-xs text-slate-500 font-semibold">รายรับรวม (บาท)</p>
+                            <h3 id="fin-revenue" class="text-2xl font-bold text-sky-600 mt-1">0.00</h3>
+                        </div>
+                        <div class="y2k-card p-5">
+                            <p class="text-xs text-slate-500 font-semibold">ต้นทุนยารวม (บาท)</p>
+                            <h3 id="fin-cost" class="text-2xl font-bold text-amber-500 mt-1">0.00</h3>
+                        </div>
+                        <div class="y2k-card p-5">
+                            <p class="text-xs text-slate-500 font-semibold">กำไรสุทธิก่อนภาษี (บาท)</p>
+                            <h3 id="fin-profit" class="text-2xl font-bold text-emerald-500 mt-1">0.00</h3>
+                        </div>
+                        <div class="y2k-card p-5">
+                            <p class="text-xs text-slate-500 font-semibold">ประมาณการภาษี (7%)</p>
+                            <h3 id="fin-tax" class="text-2xl font-bold text-pink-600 mt-1">0.00</h3>
+                        </div>
+                    </div>
+                    <div class="y2k-card p-5">
+                        <h3 class="text-sm font-bold text-slate-700 mb-3">กราฟเปรียบเทียบรายรับ ต้นทุน และกำไร</h3>
+                        <div class="h-72 w-full">
+                            <canvas id="financeChart"></canvas>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ========================================== -->
+                <!-- TAB 7: ระบบประวัติการรักษา                  -->
+                <!-- ========================================== -->
+                <section id="tab-history" class="tab-section hidden space-y-4">
+                    <div class="y2k-card p-5">
+                        <div class="flex flex-col sm:flex-row gap-3 mb-4">
+                            <input type="text" id="hist-search" oninput="renderHistoryTable()" class="y2k-input flex-1 px-4 py-2 text-sm" placeholder="ค้นหาด้วย ชื่อ-นามสกุล, เลขบัตรประชาชน, HN, หรือ Visit Number...">
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-sm text-left">
+                                <thead class="bg-sky-50 text-sky-800 text-xs">
+                                    <tr>
+                                        <th class="p-2.5">Visit Number</th>
+                                        <th class="p-2.5">HN / ชื่อผู้ป่วย</th>
+                                        <th class="p-2.5">Diagnosis</th>
+                                        <th class="p-2.5">ยอดรวม</th>
+                                        <th class="p-2.5">สถานะ</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="history-table-body" class="divide-y divide-white"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+            </main>
+        </div>
     </div>
-  );
-}
+
+    <!-- Printable Area (Hidden on screen, visible on print) -->
+    <div id="print-area" class="hidden"></div>
+
+    <!-- Supabase Config Modal -->
+    <div id="supabase-modal" class="hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="y2k-card max-w-md w-full p-6 space-y-4">
+            <h3 class="text-lg font-bold text-sky-700">ตั้งค่าการเชื่อมต่อ Supabase</h3>
+            <p class="text-xs text-slate-600">Publishable Key ถูกตั้งค่าไว้เรียบร้อยแล้ว สามารถระบุ Project URL ของคุณเพื่อเชื่อมต่อฐานข้อมูลจริง</p>
+            <div>
+                <label class="text-xs font-semibold text-slate-700">Supabase Project URL</label>
+                <input type="url" id="sb-url-input" class="y2k-input w-full px-3 py-2 text-sm mt-1" placeholder="https://xxxx.supabase.co">
+            </div>
+            <div class="flex justify-end gap-2">
+                <button onclick="document.getElementById('supabase-modal').classList.add('hidden')" class="y2k-btn-secondary px-4 py-2 rounded-xl text-xs font-semibold">ปิด</button>
+                <button onclick="saveSupabaseUrl()" class="y2k-btn-primary px-4 py-2 rounded-xl text-xs font-semibold">บันทึกการเชื่อมต่อ</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // 1. SUPABASE CONFIGURATION
+        // ==========================================
+        const SUPABASE_KEY = "sb_publishable_bkr2yXiO3YCW6rZqs35uWw_CV7qkdho";
+        let supabaseUrl = localStorage.getItem('clinic_sb_url') || '';
+        let supabaseClient = null;
+
+        if (supabaseUrl) {
+            try {
+                supabaseClient = window.supabase.createClient(supabaseUrl, SUPABASE_KEY);
+            } catch (e) { console.warn("Supabase init skipped:", e); }
+        }
+
+        function openSupabaseModal() {
+            document.getElementById('sb-url-input').value = supabaseUrl;
+            document.getElementById('supabase-modal').classList.remove('hidden');
+        }
+        function saveSupabaseUrl() {
+            supabaseUrl = document.getElementById('sb-url-input').value.trim();
+            localStorage.setItem('clinic_sb_url', supabaseUrl);
+            document.getElementById('supabase-modal').classList.add('hidden');
+            showToast('บันทึก Supabase URL เรียบร้อย', 'success');
+        }
+
+        // ==========================================
+        // 2. SAKURA PETALS GENERATOR
+        // ==========================================
+        function createSakuraPetals() {
+            const layer = document.getElementById('sakura-layer');
+            for (let i = 0; i < 24; i++) {
+                const petal = document.createElement('div');
+                petal.className = 'sakura-petal';
+                const size = Math.random() * 10 + 10;
+                petal.style.width = `${size}px`;
+                petal.style.height = `${size * 0.75}px`;
+                petal.style.left = `${Math.random() * 100}vw`;
+                petal.style.animationDuration = `${Math.random() * 8 + 7}s`;
+                petal.style.animationDelay = `${Math.random() * 10}s`;
+                layer.appendChild(petal);
+            }
+        }
+
+        // ==========================================
+        // 3. STATE MANAGEMENT (LOCALSTORAGE + MOCK)
+        // ==========================================
+        const db = {
+            users: JSON.parse(localStorage.getItem('clinic_users') || '[]'),
+            patients: JSON.parse(localStorage.getItem('clinic_patients') || '[]'),
+            visits: JSON.parse(localStorage.getItem('clinic_visits') || '[]'),
+            drugs: JSON.parse(localStorage.getItem('clinic_drugs') || JSON.stringify([
+                { id: 1, generic: 'Paracetamol 500mg', thai: 'พาราเซตามอล', usage: 'รับประทานครั้งละ 1 เม็ด ทุก 6 ชม. เวลาปวดหรือมีไข้', warn: 'ห้ามรับประทานเกิน 8 เม็ดต่อวัน', qty: 500, exp: '2027-05-01', alert: 50, cost: 0.5, price: 2 },
+                { id: 2, generic: 'Amoxicillin 500mg', thai: 'อะม็อกซีซิลลิน', usage: 'รับประทานครั้งละ 1 เม็ด วันละ 3 ครั้ง หลังอาหาร', warn: 'ต้องรับประทานให้ครบตามแพทย์สั่ง', qty: 200, exp: '2026-12-30', alert: 30, cost: 2, price: 5 }
+            ])),
+            supplies: JSON.parse(localStorage.getItem('clinic_supplies') || JSON.stringify([
+                { id: 1, name: 'ผ้าก๊อซทำแผล (ซอง)', qty: 100, exp: '2028-01-01', cost: 5, price: 15 }
+            ])),
+            services: JSON.parse(localStorage.getItem('clinic_services') || JSON.stringify([
+                { id: 1, name: 'ค่าตรวจแพทย์ทั่วไป', price: 100 },
+                { id: 2, name: 'ค่าทำแผลขนาดเล็ก', price: 150 },
+                { id: 3, name: 'ค่าออกใบรับรองแพทย์', price: 100 }
+            ]))
+        };
+
+        function persistDB() {
+            localStorage.setItem('clinic_users', JSON.stringify(db.users));
+            localStorage.setItem('clinic_patients', JSON.stringify(db.patients));
+            localStorage.setItem('clinic_visits', JSON.stringify(db.visits));
+            localStorage.setItem('clinic_drugs', JSON.stringify(db.drugs));
+            localStorage.setItem('clinic_supplies', JSON.stringify(db.supplies));
+            localStorage.setItem('clinic_services', JSON.stringify(db.services));
+        }
+
+        let currentUser = null;
+        let activePatient = null;
+        let activeVisit = null;
+        let financeChartInstance = null;
+
+        // ==========================================
+        // 4. TOAST NOTIFICATION
+        // ==========================================
+        function showToast(msg, type = 'info') {
+            const c = document.getElementById('toast-container');
+            const el = document.createElement('div');
+            const colors = {
+                success: 'bg-emerald-500 text-white',
+                error: 'bg-rose-500 text-white',
+                info: 'bg-sky-500 text-white'
+            };
+            el.className = `${colors[type] || colors.info} px-4 py-3 rounded-2xl shadow-lg text-sm font-semibold flex items-center gap-2 pointer-events-auto transition-all`;
+            el.innerHTML = `<i class="fa-solid ${type==='success'?'fa-check-circle':type==='error'?'fa-circle-exclamation':'fa-circle-info'}"></i> <span>${msg}</span>`;
+            c.appendChild(el);
+            setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 300); }, 3000);
+        }
+
+        // ==========================================
+        // 5. AUTHENTICATION LOGIC
+        // ==========================================
+        function switchAuthTab(mode) {
+            document.getElementById('login-form').classList.toggle('hidden', mode !== 'login');
+            document.getElementById('register-form').classList.toggle('hidden', mode !== 'register');
+            document.getElementById('tab-login').className = mode === 'login' ? 'flex-1 py-2 rounded-xl text-sm font-semibold transition-all bg-gradient-to-r from-sky-400 to-pink-400 text-white shadow' : 'flex-1 py-2 rounded-xl text-sm font-semibold transition-all text-slate-600';
+            document.getElementById('tab-register').className = mode === 'register' ? 'flex-1 py-2 rounded-xl text-sm font-semibold transition-all bg-gradient-to-r from-sky-400 to-pink-400 text-white shadow' : 'flex-1 py-2 rounded-xl text-sm font-semibold transition-all text-slate-600';
+        }
+
+        function handleRegister(e) {
+            e.preventDefault();
+            const username = document.getElementById('reg-username').value.trim();
+            const password = document.getElementById('reg-password').value.trim();
+            const fullname = document.getElementById('reg-fullname').value.trim();
+            const role = document.getElementById('reg-role').value;
+            const certcode = document.getElementById('reg-certcode').value.trim();
+
+            if (db.users.length === 0) {
+                if (username !== 'Yottana') {
+                    return showToast('ผู้สมัครใช้งานคนแรกต้องใช้ Username ว่า Yottana เท่านั้น', 'error');
+                }
+                if (!certcode) {
+                    return showToast('กรุณากำหนดรหัสรับรองสำหรับผู้ใช้งานคนแรก', 'error');
+                }
+            } else {
+                const masterCode = db.users[0].certcode;
+                if (certcode !== masterCode) {
+                    return showToast('รหัสรับรองไม่ถูกต้อง', 'error');
+                }
+                if (db.users.some(u => u.username === username)) {
+                    return showToast('Username นี้มีในระบบแล้ว', 'error');
+                }
+            }
+
+            db.users.push({ username, password, fullname, role, certcode });
+            persistDB();
+            showToast('ลงทะเบียนสำเร็จ! กรุณาเข้าสู่ระบบ', 'success');
+            switchAuthTab('login');
+        }
+
+        function handleLogin(e) {
+            e.preventDefault();
+            const u = document.getElementById('login-username').value.trim();
+            const p = document.getElementById('login-password').value.trim();
+            const found = db.users.find(x => x.username === u && x.password === p);
+            if (!found) return showToast('Username หรือ Password ไม่ถูกต้อง', 'error');
+
+            currentUser = found;
+            document.getElementById('auth-screen').classList.add('hidden');
+            document.getElementById('main-app').classList.remove('hidden');
+            document.getElementById('header-user-info').textContent = `${found.fullname} (${found.role})`;
+            switchTab('register-patient');
+            refreshAllUI();
+        }
+
+        function logout() {
+            currentUser = null;
+            document.getElementById('main-app').classList.add('hidden');
+            document.getElementById('auth-screen').classList.remove('hidden');
+        }
+
+        // ==========================================
+        // 6. NAVIGATION & CLOCK
+        // ==========================================
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-section').forEach(s => s.classList.add('hidden'));
+            document.getElementById(`tab-${tabId}`).classList.remove('hidden');
+            document.querySelectorAll('.nav-pill').forEach(btn => {
+                if (btn.dataset.tab === tabId) {
+                    btn.className = 'nav-pill whitespace-nowrap px-3 sm:px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 bg-gradient-to-r from-sky-400 to-pink-400 text-white shadow';
+                } else {
+                    btn.className = 'nav-pill whitespace-nowrap px-3 sm:px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 bg-white/60 text-slate-600 hover:bg-white';
+                }
+            });
+            if (tabId === 'finance') renderFinanceChart();
+            if (tabId === 'prescription') populateRxDropdowns();
+            if (tabId === 'dispensing') populateDispensingSelect();
+            if (tabId === 'history') renderHistoryTable();
+        }
+
+        setInterval(() => {
+            const now = new Date();
+            const el = document.getElementById('live-clock');
+            if (el) el.textContent = now.toLocaleString('th-TH', { dateStyle: 'medium', timeStyle: 'medium' });
+        }, 1000);
+
+        // ==========================================
+        // 7. TAB 1: PATIENT REGISTRATION
+        // ==========================================
+        function calculateAgeFromDob() {
+            const dob = document.getElementById('pt-dob').value;
+            if (!dob) return;
+            const birth = new Date(dob);
+            const today = new Date();
+            let age = today.getFullYear() - birth.getFullYear();
+            const m = today.getMonth() - birth.getMonth();
+            if (m < 0 || (m === 0 && today.getDate() < birth.getDate())) age--;
+            document.getElementById('pt-age').value = age >= 0 ? age : 0;
+        }
+
+        function generateHN() {
+            let hn;
+            do {
+                hn = String(Math.floor(100000 + Math.random() * 900000));
+            } while (db.patients.some(p => p.hn === hn));
+            return hn;
+        }
+
+        function savePatient(e) {
+            e.preventDefault();
+            const hn = generateHN();
+            const pt = {
+                hn,
+                title: document.getElementById('pt-title').value,
+                name: document.getElementById('pt-name').value.trim(),
+                cid: document.getElementById('pt-cid').value.trim(),
+                dob: document.getElementById('pt-dob').value,
+                age: document.getElementById('pt-age').value,
+                phone: document.getElementById('pt-phone').value.trim(),
+                address: `${document.getElementById('pt-house').value} หมู่ ${document.getElementById('pt-moo').value} ต.${document.getElementById('pt-tambon').value} อ.${document.getElementById('pt-amphoe').value} จ.${document.getElementById('pt-province').value}`
+            };
+            db.patients.unshift(pt);
+            persistDB();
+            showToast(`ลงทะเบียนสำเร็จ HN: ${hn}`, 'success');
+            e.target.reset();
+            document.getElementById('pt-age').value = '';
+            refreshAllUI();
+        }
+
+        // ==========================================
+        // 8. TAB 2: SCREENING & VISIT NUMBER
+        // ==========================================
+        function generateVisitNumber() {
+            const now = new Date();
+            const yy = String(now.getFullYear() + 543).slice(-2);
+            const mm = String(now.getMonth() + 1).padStart(2, '0');
+            const seq = String(db.visits.length + 1).padStart(4, '0');
+            return `${yy}${mm}${seq}`;
+        }
+
+        function searchPatientForScreening() {
+            const q = document.getElementById('scr-search').value.trim().toLowerCase();
+            const box = document.getElementById('scr-search-results');
+            if (!q) { box.innerHTML = ''; return; }
+            const matches = db.patients.filter(p => p.name.toLowerCase().includes(q) || p.cid.includes(q) || p.hn.includes(q));
+            box.innerHTML = matches.map(p => `
+                <div class="flex items-center justify-between bg-white/80 p-2.5 rounded-xl border border-sky-100">
+                    <div class="text-sm"><strong>${p.title}${p.name}</strong> <span class="text-xs text-sky-600 ml-1">HN: ${p.hn}</span></div>
+                    <button onclick="openVisit('${p.hn}')" class="px-3 py-1 bg-pink-500 text-white rounded-lg text-xs font-semibold">เปิด Visit</button>
+                </div>
+            `).join('') || '<p class="text-xs text-slate-400">ไม่พบข้อมูลผู้ป่วย</p>';
+        }
+
+        function openVisit(hn) {
+            activePatient = db.patients.find(p => p.hn === hn);
+            const vn = generateVisitNumber();
+            activeVisit = { vn, hn, patientName: `${activePatient.title}${activePatient.name}`, date: new Date().toISOString(), status: 'screening', drugs: [], services: [], total: 0, cost: 0 };
+            document.getElementById('active-patient-banner').classList.remove('hidden');
+            document.getElementById('ban-name').textContent = activeVisit.patientName;
+            document.getElementById('ban-hn').textContent = `HN: ${hn}`;
+            document.getElementById('ban-vn').textContent = `VN: ${vn}`;
+            document.getElementById('ban-meta').textContent = `อายุ ${activePatient.age} ปี | โทร ${activePatient.phone}`;
+            document.getElementById('scr-search-results').innerHTML = '';
+        }
+
+        function calcBMI() {
+            const w = parseFloat(document.getElementById('scr-weight').value);
+            const h = parseFloat(document.getElementById('scr-height').value) / 100;
+            if (w > 0 && h > 0) document.getElementById('scr-bmi').value = (w / (h * h)).toFixed(2);
+        }
+
+        function pullPastHistory() {
+            if (!activePatient) return;
+            const prev = db.visits.find(v => v.hn === activePatient.hn && v.ph);
+            if (prev) {
+                document.getElementById('scr-ph').value = prev.ph;
+                showToast('ดึงข้อมูล Past History จาก Visit ก่อนเรียบร้อย', 'success');
+            } else showToast('ไม่พบประวัติเดิมของผู้ป่วยรายนี้', 'info');
+        }
+
+        function saveScreening(e) {
+            e.preventDefault();
+            if (!activeVisit) return showToast('กรุณาค้นหาและเปิด Visit ผู้ป่วยก่อน', 'error');
+            activeVisit.cc = document.getElementById('scr-cc').value;
+            activeVisit.pi = document.getElementById('scr-pi').value;
+            activeVisit.ph = document.getElementById('scr-ph').value;
+            activeVisit.fh = document.getElementById('scr-fh').value;
+            activeVisit.pe = document.getElementById('scr-pe').value;
+            activeVisit.dx = document.getElementById('scr-dx').value;
+            activeVisit.status = 'rx';
+            db.visits.unshift(activeVisit);
+            persistDB();
+            showToast(`บันทึกคัดกรอง VN: ${activeVisit.vn} และส่งไปห้องสั่งยาแล้ว`, 'success');
+            switchTab('prescription');
+            document.getElementById('rx-visit-select').value = activeVisit.vn;
+            loadVisitForRx();
+        }
+
+        // ==========================================
+        // 9. TAB 3: PRESCRIPTION, RECEIPT & CERTS
+        // ==========================================
+        function populateRxDropdowns() {
+            const vs = document.getElementById('rx-visit-select');
+            vs.innerHTML = '<option value="">-- เลือก Visit --</option>' + db.visits.map(v => `<option value="${v.vn}">${v.vn} - ${v.patientName} (${v.dx || ''})</option>`).join('');
+            const ds = document.getElementById('rx-drug-select');
+            ds.innerHTML = db.drugs.map(d => `<option value="${d.id}">${d.generic} (${d.thai}) - คงเหลือ ${d.qty}</option>`).join('');
+            onSelectRxDrug();
+            const ss = document.getElementById('rx-service-select');
+            ss.innerHTML = db.services.map(s => `<option value="${s.id}">${s.name} (${s.price} บาท)</option>`).join('');
+        }
+
+        function onSelectRxDrug() {
+            const id = Number(document.getElementById('rx-drug-select').value);
+            const drug = db.drugs.find(d => d.id === id);
+            if (drug) {
+                document.getElementById('rx-drug-price').value = drug.price;
+                document.getElementById('rx-drug-usage').value = drug.usage;
+            }
+        }
+
+        function loadVisitForRx() {
+            const vn = document.getElementById('rx-visit-select').value;
+            activeVisit = db.visits.find(v => v.vn === vn) || null;
+            document.getElementById('rx-dx-text').textContent = activeVisit ? (activeVisit.dx || '-') : '-';
+            renderRxItems();
+        }
+
+        function addDrugToRx() {
+            if (!activeVisit) return showToast('กรุณาเลือก Visit ก่อน', 'error');
+            const id = Number(document.getElementById('rx-drug-select').value);
+            const drug = db.drugs.find(d => d.id === id);
+            const qty = Number(document.getElementById('rx-drug-qty').value);
+            const price = Number(document.getElementById('rx-drug-price').value);
+            const usage = document.getElementById('rx-drug-usage').value;
+            activeVisit.drugs.push({ id: drug.id, generic: drug.generic, thai: drug.thai, warn: drug.warn, qty, price, cost: drug.cost, usage });
+            recalcVisitTotal();
+            renderRxItems();
+        }
+
+        function addServiceToRx() {
+            if (!activeVisit) return showToast('กรุณาเลือก Visit ก่อน', 'error');
+            const id = Number(document.getElementById('rx-service-select').value);
+            const srv = db.services.find(s => s.id === id);
+            activeVisit.services.push({ name: srv.name, price: srv.price });
+            recalcVisitTotal();
+            renderRxItems();
+        }
+
+        function recalcVisitTotal() {
+            const dSum = activeVisit.drugs.reduce((a, b) => a + b.qty * b.price, 0);
+            const dCost = activeVisit.drugs.reduce((a, b) => a + b.qty * b.cost, 0);
+            const sSum = activeVisit.services.reduce((a, b) => a + b.price, 0);
+            activeVisit.total = dSum + sSum;
+            activeVisit.cost = dCost;
+            persistDB();
+        }
+
+        function renderRxItems() {
+            const list = document.getElementById('rx-items-list');
+            if (!activeVisit) { list.innerHTML = ''; document.getElementById('rx-total-price').textContent = '0.00 บาท'; return; }
+            let html = activeVisit.drugs.map(d => `<div class="flex justify-between bg-sky-50/70 p-2 rounded-lg"><span><i class="fa-solid fa-pills text-pink-500 mr-1"></i> ${d.generic} x${d.qty}</span><span class="font-bold">${(d.qty*d.price).toFixed(2)}</span></div>`).join('');
+            html += activeVisit.services.map(s => `<div class="flex justify-between bg-purple-50/70 p-2 rounded-lg"><span><i class="fa-solid fa-kit-medical text-sky-500 mr-1"></i> ${s.name}</span><span class="font-bold">${s.price.toFixed(2)}</span></div>`).join('');
+            list.innerHTML = html || '<p class="text-xs text-slate-400">ยังไม่มีรายการ</p>';
+            document.getElementById('rx-total-price').textContent = `${activeVisit.total.toFixed(2)} บาท`;
+        }
+
+        function sendToDispensing() {
+            if (!activeVisit) return;
+            activeVisit.status = 'dispensing';
+            persistDB();
+            showToast('ส่งผู้ป่วยไปยังห้องจ่ายยาเรียบร้อย', 'success');
+            switchTab('dispensing');
+        }
+
+        function printReceiptA5() {
+            if (!activeVisit) return showToast('กรุณาเลือก Visit ก่อน', 'error');
+            const pa = document.getElementById('print-area');
+            pa.innerHTML = `
+                <div style="max-width: 148mm; margin: auto; border: 1px solid #333; padding: 16px; font-family: Kanit, sans-serif;">
+                    <h2 style="text-align:center; margin:0;">ใบเสร็จรับเงิน / คลินิกเวชกรรมแพทย์ยตนา-หมอเพชร</h2>
+                    <p style="text-align:center; font-size:12px;">VN: ${activeVisit.vn} | HN: ${activeVisit.hn} | ผู้ป่วย: ${activeVisit.patientName}</p>
+                    <hr/>
+                    <table style="width:100%; font-size:13px; border-collapse:collapse;">
+                        ${activeVisit.drugs.map(d => `<tr><td>${d.generic} x${d.qty}</td><td style="text-align:right;">${(d.qty*d.price).toFixed(2)}</td></tr>`).join('')}
+                        ${activeVisit.services.map(s => `<tr><td>${s.name}</td><td style="text-align:right;">${s.price.toFixed(2)}</td></tr>`).join('')}
+                    </table>
+                    <hr/>
+                    <h3 style="text-align:right;">รวมทั้งสิ้น: ${activeVisit.total.toFixed(2)} บาท</h3>
+                </div>`;
+            window.print();
+        }
+
+        function printMedCertA4(type) {
+            if (!activeVisit) return showToast('กรุณาเลือก Visit ก่อน', 'error');
+            const title = type === 'driving' ? 'ใบรับรองแพทย์สำหรับการขอรับใบอนุญาตขับรถ (ตามแบบแพทยสภา)' : 'ใบรับรองแพทย์ (Medical Certificate)';
+            const pa = document.getElementById('print-area');
+            pa.innerHTML = `
+                <div style="max-width: 210mm; margin: auto; padding: 30px; font-family: Kanit, sans-serif;">
+                    <h2 style="text-align:center;">${title}</h2>
+                    <h3 style="text-align:center;">คลินิกเวชกรรมแพทย์ยตนา - หมอเพชร</h3>
+                    <p style="margin-top:20px;">ข้าพเจ้า แพทย์ผู้ตรวจ ขอรับรองว่า <strong>${activeVisit.patientName}</strong> (HN: ${activeVisit.hn})</p>
+                    <p>ได้รับการตรวจร่างกายเมื่อวันที่ ${new Date().toLocaleDateString('th-TH')}</p>
+                    <p>ผลการวินิจฉัย / ความเห็นแพทย์: <strong>${activeVisit.dx || '-'}</strong></p>
+                    ${type === 'driving' ? '<p>สรุป: เป็นผู้มีสุขภาพร่างกายสมบูรณ์แข็งแรง ไม่มีโรคต้องห้ามสำหรับการขับรถตามกฎหมาย</p>' : ''}
+                    <div style="margin-top:60px; text-align:right;">
+                        <p>ลงชื่อ......................................................แพทย์ผู้ตรวจ</p>
+                        <p>(......................................................)</p>
+                    </div>
+                </div>`;
+            window.print();
+        }
+
+        // ==========================================
+        // 10. TAB 4: DISPENSING & STICKERS
+        // ==========================================
+        function populateDispensingSelect() {
+            const sel = document.getElementById('disp-visit-select');
+            const waiting = db.visits.filter(v => v.status === 'dispensing');
+            sel.innerHTML = '<option value="">-- เลือก Visit ที่รอจ่ายยา --</option>' + waiting.map(v => `<option value="${v.vn}">${v.vn} - ${v.patientName}</option>`).join('');
+            loadVisitForDispensing();
+        }
+
+        function loadVisitForDispensing() {
+            const vn = document.getElementById('disp-visit-select').value;
+            const box = document.getElementById('disp-items-container');
+            const v = db.visits.find(x => x.vn === vn);
+            if (!v) { box.innerHTML = '<p class="text-sm text-slate-400">กรุณาเลือก Visit</p>'; return; }
+            box.innerHTML = v.drugs.map((d, idx) => `
+                <div class="y2k-card p-4 bg-white border-2 border-pink-200">
+                    <div class="flex justify-between items-start mb-2">
+                        <div>
+                            <h4 class="text-base font-bold text-slate-800">${d.generic}</h4>
+                            <p class="text-sm font-semibold text-pink-600">${d.thai} (จำนวน ${d.qty})</p>
+                        </div>
+                        <button onclick="printDrugSticker('${vn}', ${idx})" class="px-3 py-1.5 bg-sky-500 text-white rounded-xl text-xs font-bold"><i class="fa-solid fa-print mr-1"></i> พิมพ์สติกเกอร์</button>
+                    </div>
+                    <p class="text-sm bg-sky-50 p-2 rounded-lg font-medium">${d.usage}</p>
+                    <p class="text-xs text-rose-600 mt-1.5 font-semibold"><i class="fa-solid fa-triangle-exclamation mr-1"></i> ${d.warn || 'โปรดใช้ยาตามคำแนะนำแพทย์'}</p>
+                </div>
+            `).join('');
+        }
+
+        function printDrugSticker(vn, idx) {
+            const v = db.visits.find(x => x.vn === vn);
+            const d = v.drugs[idx];
+            const pa = document.getElementById('print-area');
+            pa.innerHTML = `
+                <div style="width: 90mm; border: 2px solid #000; padding: 12px; font-family: Kanit, sans-serif;">
+                    <div style="font-size:16px; font-weight:bold; border-bottom:1px solid #000; padding-bottom:4px;">คลินิกแพทย์ยตนา-หมอเพชร</div>
+                    <div style="font-size:18px; font-weight:bold; margin-top:6px;">ผู้ป่วย: ${v.patientName}</div>
+                    <div style="font-size:17px; font-weight:bold; color:#000; margin-top:4px;">${d.generic} (${d.thai})</div>
+                    <div style="font-size:18px; margin-top:6px; background:#eee; padding:6px;"><strong>วิธีใช้:</strong> ${d.usage}</div>
+                    <div style="font-size:14px; margin-top:6px;"><strong>คำเตือน:</strong> ${d.warn || '-'}</div>
+                </div>`;
+            window.print();
+        }
+
+        function completeVisitDispensing() {
+            const vn = document.getElementById('disp-visit-select').value;
+            const v = db.visits.find(x => x.vn === vn);
+            if (!v) return;
+            // Deduct stock (FEFO simplified)
+            v.drugs.forEach(item => {
+                const stock = db.drugs.find(d => d.id === item.id);
+                if (stock) stock.qty = Math.max(0, stock.qty - item.qty);
+            });
+            v.status = 'completed';
+            persistDB();
+            showToast(`จ่ายยาและปิดการรักษา Visit ${vn} เรียบร้อย`, 'success');
+            populateDispensingSelect();
+            refreshAllUI();
+        }
+
+        // ==========================================
+        // 11. TAB 5: INVENTORY
+        // ==========================================
+        function switchInvTab(tab) {
+            document.querySelectorAll('.inv-panel').forEach(p => p.classList.add('hidden'));
+            document.getElementById(`inv-${tab}`).classList.remove('hidden');
+        }
+
+        function addDrugInventory(e) {
+            e.preventDefault();
+            db.drugs.push({
+                id: Date.now(),
+                generic: document.getElementById('inv-d-generic').value,
+                thai: document.getElementById('inv-d-thai').value,
+                usage: document.getElementById('inv-d-usage').value,
+                warn: document.getElementById('inv-d-warn').value,
+                qty: Number(document.getElementById('inv-d-qty').value),
+                exp: document.getElementById('inv-d-exp').value,
+                alert: Number(document.getElementById('inv-d-alert').value),
+                cost: Number(document.getElementById('inv-d-cost').value),
+                price: Number(document.getElementById('inv-d-price').value)
+            });
+            db.drugs.sort((a, b) => new Date(a.exp) - new Date(b.exp));
+            persistDB(); e.target.reset(); refreshAllUI(); showToast('เพิ่มรายการยาสำเร็จ', 'success');
+        }
+
+        function addSupplyInventory(e) {
+            e.preventDefault();
+            db.supplies.push({
+                id: Date.now(),
+                name: document.getElementById('inv-s-name').value,
+                qty: Number(document.getElementById('inv-s-qty').value),
+                exp: document.getElementById('inv-s-exp').value,
+                cost: Number(document.getElementById('inv-s-cost').value),
+                price: Number(document.getElementById('inv-s-price').value)
+            });
+            persistDB(); e.target.reset(); refreshAllUI(); showToast('เพิ่มเวชภัณฑ์สำเร็จ', 'success');
+        }
+
+        function addServiceInventory(e) {
+            e.preventDefault();
+            db.services.push({
+                id: Date.now(),
+                name: document.getElementById('inv-srv-name').value,
+                price: Number(document.getElementById('inv-srv-price').value)
+            });
+            persistDB(); e.target.reset(); refreshAllUI(); showToast('เพิ่มค่าบริการสำเร็จ', 'success');
+        }
+
+        // ==========================================
+        // 12. TAB 6: FINANCE ANALYTICS
+        // ==========================================
+        function renderFinanceChart() {
+            const rev = db.visits.reduce((a, b) => a + (b.total || 0), 0);
+            const cost = db.visits.reduce((a, b) => a + (b.cost || 0), 0);
+            const profit = rev - cost;
+            const tax = profit > 0 ? profit * 0.07 : 0;
+
+            document.getElementById('fin-revenue').textContent = rev.toFixed(2);
+            document.getElementById('fin-cost').textContent = cost.toFixed(2);
+            document.getElementById('fin-profit').textContent = profit.toFixed(2);
+            document.getElementById('fin-tax').textContent = tax.toFixed(2);
+
+            const ctx = document.getElementById('financeChart').getContext('2d');
+            if (financeChartInstance) financeChartInstance.destroy();
+            financeChartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['รายรับรวม', 'ต้นทุนรวม', 'กำไรสุทธิ', 'ประมาณการภาษี (7%)'],
+                    datasets: [{
+                        label: 'จำนวนเงิน (บาท)',
+                        data: [rev, cost, profit, tax],
+                        backgroundColor: ['#38BDF8', '#FBBF24', '#34D399', '#F472B6'],
+                        borderRadius: 12
+                    }]
+                },
+                options: { responsive: true, maintainAspectRatio: false }
+            });
+        }
+
+        // ==========================================
+        // 13. TAB 7: HISTORY & REFRESH
+        // ==========================================
+        function renderHistoryTable() {
+            const q = document.getElementById('hist-search').value.trim().toLowerCase();
+            const list = db.visits.filter(v => !q || v.vn.toLowerCase().includes(q) || v.hn.includes(q) || v.patientName.toLowerCase().includes(q));
+            document.getElementById('history-table-body').innerHTML = list.map(v => `
+                <tr class="hover:bg-white/60">
+                    <td class="p-2.5 font-bold text-sky-700">${v.vn}</td>
+                    <td class="p-2.5">${v.hn} - ${v.patientName}</td>
+                    <td class="p-2.5">${v.dx || '-'}</td>
+                    <td class="p-2.5 font-semibold">${(v.total || 0).toFixed(2)} บ.</td>
+                    <td class="p-2.5"><span class="px-2 py-0.5 rounded-full text-xs font-bold ${v.status==='completed'?'bg-emerald-100 text-emerald-700':'bg-amber-100 text-amber-700'}">${v.status}</span></td>
+                </tr>
+            `).join('');
+        }
+
+        function refreshAllUI() {
+            document.getElementById('stat-total-patients').textContent = db.patients.length;
+            document.getElementById('recent-patients-list').innerHTML = db.patients.slice(0, 6).map(p => `
+                <div class="bg-white/70 p-2.5 rounded-xl border border-white flex justify-between items-center text-xs">
+                    <div><strong class="text-slate-700">${p.title}${p.name}</strong><div class="text-slate-500">HN: ${p.hn} | ${p.phone}</div></div>
+                    <span class="bg-pink-100 text-pink-600 font-bold px-2 py-0.5 rounded-full">${p.age} ปี</span>
+                </div>
+            `).join('') || '<p class="text-xs text-slate-400">ยังไม่มีข้อมูลผู้ป่วย</p>';
+
+            document.getElementById('inv-drug-table').innerHTML = db.drugs.map(d => `
+                <tr>
+                    <td class="p-2.5"><strong>${d.generic}</strong><div class="text-xs text-slate-500">${d.thai}</div></td>
+                    <td class="p-2.5 font-bold ${d.qty<=d.alert?'text-rose-600':'text-slate-700'}">${d.qty}</td>
+                    <td class="p-2.5">${d.exp}</td>
+                    <td class="p-2.5">${d.cost} / ${d.price} บ.</td>
+                    <td class="p-2.5">${d.qty<=d.alert?'<span class="px-2 py-0.5 bg-rose-100 text-rose-600 rounded-full text-xs font-bold">ใกล้หมด</span>':'<span class="px-2 py-0.5 bg-emerald-100 text-emerald-600 rounded-full text-xs font-bold">ปกติ</span>'}</td>
+                </tr>
+            `).join('');
+
+            document.getElementById('inv-supply-table').innerHTML = db.supplies.map(s => `
+                <tr><td class="p-2.5">${s.name}</td><td class="p-2.5 font-bold">${s.qty}</td><td class="p-2.5">${s.exp}</td><td class="p-2.5">${s.cost} / ${s.price} บ.</td></tr>
+            `).join('');
+
+            document.getElementById('inv-service-table').innerHTML = db.services.map(s => `
+                <tr><td class="p-2.5">${s.name}</td><td class="p-2.5 font-bold text-pink-600">${s.price} บ.</td></tr>
+            `).join('');
+        }
+
+        window.onload = function() {
+            createSakuraPetals();
+        };
+    </script>
+</body>
+</html>
