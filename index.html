@@ -156,11 +156,15 @@
         ::-webkit-scrollbar-track { background: rgba(255,255,255,0.4); }
         ::-webkit-scrollbar-thumb { background: linear-gradient(#38BDF8, #F472B6); border-radius: 999px; }
 
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
         /* Print Styles */
         @media print {
             body * { visibility: hidden; }
             #print-area, #print-area * { visibility: visible; }
             #print-area {
+                display: block !important;
                 position: absolute;
                 left: 0;
                 top: 0;
@@ -288,9 +292,9 @@
 
                 <!-- Supabase Status Badge -->
                 <div class="mt-5 pt-4 border-t border-white/60 flex items-center justify-between text-[11px] text-slate-500">
-                    <span class="flex items-center gap-1.5">
+                    <span id="sb-status-badge" class="flex items-center gap-1.5">
                         <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                        Supabase Key Ready
+                        Supabase Connected
                     </span>
                     <button onclick="openSupabaseModal()" class="text-sky-600 hover:underline font-medium">
                         ตั้งค่า URL
@@ -321,9 +325,12 @@
                             </div>
                         </div>
 
-                        <!-- Logout -->
+                        <!-- Logout & Sync -->
                         <div class="flex items-center gap-2">
                             <span id="live-clock" class="hidden sm:inline-block text-xs bg-sky-50 text-sky-700 px-3 py-1.5 rounded-full font-medium border border-sky-100"></span>
+                            <button onclick="syncAllFromSupabase()" class="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-semibold border border-emerald-200 transition" title="ซิงค์ข้อมูลจาก Supabase">
+                                <i class="fa-solid fa-rotate"></i>
+                            </button>
                             <button onclick="logout()" class="px-3 py-1.5 rounded-xl bg-pink-50 hover:bg-pink-100 text-pink-600 text-xs font-semibold border border-pink-200 transition">
                                 <i class="fa-solid fa-right-from-bracket mr-1"></i> ออกจากระบบ
                             </button>
@@ -482,7 +489,7 @@
                                     <p id="ban-meta" class="text-xs text-white/90">อายุ - ปี | โทร -</p>
                                 </div>
                             </div>
-                            <button onclick="pullPastHistory()" class="px-3 py-1.5 bg-white text-pink-600 rounded-xl text-xs font-bold shadow hover:bg-pink-50">
+                            <button type="button" onclick="pullPastHistory()" class="px-3 py-1.5 bg-white text-pink-600 rounded-xl text-xs font-bold shadow hover:bg-pink-50">
                                 <i class="fa-solid fa-clock-rotate-left mr-1"></i> ดึง Past History เดิม
                             </button>
                         </div>
@@ -854,24 +861,28 @@
         let supabaseUrl = localStorage.getItem('clinic_sb_url') || DEFAULT_SUPABASE_URL;
         let supabaseClient = null;
 
-        if (supabaseUrl) {
-            try {
-                supabaseClient = window.supabase.createClient(supabaseUrl, SUPABASE_KEY);
-            } catch (e) { console.warn("Supabase init skipped:", e); }
+        function initSupabase() {
+            if (supabaseUrl && window.supabase) {
+                try {
+                    supabaseClient = window.supabase.createClient(supabaseUrl, SUPABASE_KEY);
+                } catch (e) {
+                    console.warn("Supabase init skipped:", e);
+                }
+            }
         }
+        initSupabase();
 
         function openSupabaseModal() {
             document.getElementById('sb-url-input').value = supabaseUrl;
             document.getElementById('supabase-modal').classList.remove('hidden');
         }
+
         function saveSupabaseUrl() {
             supabaseUrl = document.getElementById('sb-url-input').value.trim();
             localStorage.setItem('clinic_sb_url', supabaseUrl);
-            if (supabaseUrl) {
-                try {
-                    supabaseClient = window.supabase.createClient(supabaseUrl, SUPABASE_KEY);
-                    syncAllFromSupabase();
-                } catch (e) { console.warn("Supabase init failed:", e); }
+            initSupabase();
+            if (supabaseClient) {
+                syncAllFromSupabase();
             }
             document.getElementById('supabase-modal').classList.add('hidden');
             showToast('บันทึกและเชื่อมต่อ Supabase เรียบร้อย', 'success');
@@ -897,7 +908,9 @@
                 if (vRes.data) {
                     db.visits = vRes.data.map(v => ({
                         ...v,
-                        patientName: v.patient_name || v.patientName || '-'
+                        patientName: v.patient_name || v.patientName || '-',
+                        drugs: Array.isArray(v.drugs) ? v.drugs : [],
+                        services: Array.isArray(v.services) ? v.services : []
                     }));
                 }
                 persistDB();
@@ -906,6 +919,26 @@
             } catch (err) {
                 console.error("Supabase sync error:", err);
                 showToast('ไม่สามารถดึงข้อมูลจาก Supabase ได้ (ใช้ข้อมูลในเครื่องชั่วคราว)', 'info');
+            }
+        }
+
+        // ==========================================
+        // 2. SAKURA PETALS BACKGROUND ANIMATION
+        // ==========================================
+        function createSakuraPetals() {
+            const layer = document.getElementById('sakura-layer');
+            if (!layer) return;
+            layer.innerHTML = '';
+            for (let i = 0; i < 18; i++) {
+                const petal = document.createElement('div');
+                petal.className = 'sakura-petal';
+                const size = 10 + Math.random() * 12;
+                petal.style.width = `${size}px`;
+                petal.style.height = `${size * 0.75}px`;
+                petal.style.left = `${Math.random() * 100}vw`;
+                petal.style.animationDuration = `${8 + Math.random() * 10}s`;
+                petal.style.animationDelay = `${Math.random() * 10}s`;
+                layer.appendChild(petal);
             }
         }
 
@@ -966,6 +999,18 @@
         // ==========================================
         function switchAuthTab(mode) {
             document.getElementById('login-form').classList.toggle('hidden', mode !== 'login');
+            document.getElementById('register-form').classList.toggle('hidden', mode !== 'register');
+            const tabLogin = document.getElementById('tab-login');
+            const tabRegister = document.getElementById('tab-register');
+            if (mode === 'login') {
+                tabLogin.className = 'flex-1 py-2 rounded-xl text-sm font-semibold transition-all bg-gradient-to-r from-sky-400 to-pink-400 text-white shadow';
+                tabRegister.className = 'flex-1 py-2 rounded-xl text-sm font-semibold transition-all text-slate-600';
+            } else {
+                tabRegister.className = 'flex-1 py-2 rounded-xl text-sm font-semibold transition-all bg-gradient-to-r from-sky-400 to-pink-400 text-white shadow';
+                tabLogin.className = 'flex-1 py-2 rounded-xl text-sm font-semibold transition-all text-slate-600';
+            }
+        }
+
         async function handleRegister(e) {
             e.preventDefault();
             const username = document.getElementById('reg-username').value.trim();
@@ -996,7 +1041,10 @@
             persistDB();
             if (supabaseClient) {
                 const { error } = await supabaseClient.from('clinic_users').insert([newUser]);
-                if (error) console.error('Supabase insert user error:', error);
+                if (error) {
+                    console.error('Supabase insert user error:', error);
+                    showToast('บันทึกในเครื่องแล้ว แต่ส่งขึ้น Supabase ไม่สำเร็จ', 'error');
+                }
             }
             showToast('ลงทะเบียนสำเร็จ! กรุณาเข้าสู่ระบบ', 'success');
             switchAuthTab('login');
@@ -1051,12 +1099,24 @@
         // ==========================================
         // 7. TAB 1: PATIENT REGISTRATION
         // ==========================================
+        function generateHN() {
+            const seq = String(db.patients.length + 1).padStart(6, '0');
+            return seq;
+        }
+
         function calculateAgeFromDob() {
             const dob = document.getElementById('pt-dob').value;
             if (!dob) return;
             const birth = new Date(dob);
             const today = new Date();
             let age = today.getFullYear() - birth.getFullYear();
+            const m = today.getMonth() - birth.getMonth();
+            if (m < 0 || (m === 0 && today.getDate() < birth.getDate())) {
+                age--;
+            }
+            document.getElementById('pt-age').value = Math.max(0, age);
+        }
+
         async function savePatient(e) {
             e.preventDefault();
             const hn = generateHN();
@@ -1106,6 +1166,65 @@
             const q = document.getElementById('scr-search').value.trim().toLowerCase();
             const box = document.getElementById('scr-search-results');
             if (!q) { box.innerHTML = ''; return; }
+            const matches = db.patients.filter(p =>
+                (p.name && p.name.toLowerCase().includes(q)) ||
+                (p.cid && p.cid.includes(q)) ||
+                (p.hn && p.hn.toLowerCase().includes(q))
+            );
+            box.innerHTML = matches.map(p => `
+                <div class="flex items-center justify-between bg-white/80 hover:bg-sky-50 border border-white rounded-xl px-3 py-2 text-xs transition cursor-pointer" onclick="selectPatientForScreening('${p.hn}')">
+                    <div><strong class="text-slate-800">${p.title}${p.name}</strong> <span class="text-sky-600 font-semibold">(HN: ${p.hn})</span> | บัตร: ${p.cid}</div>
+                    <span class="px-2.5 py-1 bg-pink-500 text-white rounded-lg font-semibold">เปิด Visit</span>
+                </div>
+            `).join('') || '<p class="text-xs text-slate-400 px-2 py-1">ไม่พบข้อมูลผู้ป่วย</p>';
+        }
+
+        function selectPatientForScreening(hn) {
+            const pt = db.patients.find(p => p.hn === hn);
+            if (!pt) return;
+            activePatient = pt;
+            const vn = generateVisitNumber();
+            activeVisit = {
+                vn,
+                hn: pt.hn,
+                patientName: `${pt.title}${pt.name}`,
+                status: 'screening',
+                drugs: [],
+                services: [],
+                total: 0,
+                cost: 0
+            };
+            document.getElementById('scr-search-results').innerHTML = '';
+            document.getElementById('active-patient-banner').classList.remove('hidden');
+            document.getElementById('ban-name').textContent = `${pt.title}${pt.name}`;
+            document.getElementById('ban-hn').textContent = `HN: ${pt.hn}`;
+            document.getElementById('ban-vn').textContent = `VN: ${vn}`;
+            document.getElementById('ban-meta').textContent = `อายุ ${pt.age} ปี | โทร ${pt.phone}`;
+            showToast(`เปิด Visit ${vn} สำหรับ ${pt.title}${pt.name}`, 'success');
+        }
+
+        function calcBMI() {
+            const w = parseFloat(document.getElementById('scr-weight').value);
+            const h = parseFloat(document.getElementById('scr-height').value);
+            if (w > 0 && h > 0) {
+                const hm = h / 100;
+                document.getElementById('scr-bmi').value = (w / (hm * hm)).toFixed(2);
+            } else {
+                document.getElementById('scr-bmi').value = '';
+            }
+        }
+
+        function pullPastHistory() {
+            if (!activePatient) return;
+            const prev = db.visits.find(v => v.hn === activePatient.hn && v.ph);
+            if (prev) {
+                document.getElementById('scr-ph').value = prev.ph;
+                showToast('ดึงประวัติ Past History ล่าสุดเรียบร้อย', 'info');
+            } else {
+                showToast('ไม่พบประวัติ Past History เดิมของผู้ป่วยรายนี้', 'info');
+            }
+        }
+
         async function saveScreening(e) {
             e.preventDefault();
             if (!activeVisit) return showToast('กรุณาค้นหาและเปิด Visit ผู้ป่วยก่อน', 'error');
@@ -1193,6 +1312,7 @@
             if (!activeVisit) return showToast('กรุณาเลือก Visit ก่อน', 'error');
             const id = Number(document.getElementById('rx-drug-select').value);
             const drug = db.drugs.find(d => d.id === id);
+            if (!drug) return;
             const qty = Number(document.getElementById('rx-drug-qty').value);
             const price = Number(document.getElementById('rx-drug-price').value);
             const usage = document.getElementById('rx-drug-usage').value;
@@ -1205,6 +1325,7 @@
             if (!activeVisit) return showToast('กรุณาเลือก Visit ก่อน', 'error');
             const id = Number(document.getElementById('rx-service-select').value);
             const srv = db.services.find(s => s.id === id);
+            if (!srv) return;
             activeVisit.services.push({ name: srv.name, price: srv.price });
             recalcVisitTotal();
             renderRxItems();
@@ -1216,6 +1337,32 @@
             const sSum = activeVisit.services.reduce((a, b) => a + b.price, 0);
             activeVisit.total = dSum + sSum;
             activeVisit.cost = dCost;
+        }
+
+        function renderRxItems() {
+            const box = document.getElementById('rx-items-list');
+            const totalEl = document.getElementById('rx-total-price');
+            if (!activeVisit) {
+                box.innerHTML = '<p class="text-xs text-slate-400">ยังไม่ได้เลือก Visit</p>';
+                totalEl.textContent = '0.00 บาท';
+                return;
+            }
+            const drugRows = activeVisit.drugs.map((d, i) => `
+                <div class="flex justify-between items-center bg-white/70 p-2 rounded-xl border border-white text-xs">
+                    <div><strong>${d.generic}</strong> x${d.qty}<div class="text-slate-500">${d.usage}</div></div>
+                    <div class="font-bold text-pink-600">${(d.qty * d.price).toFixed(2)} บ.</div>
+                </div>
+            `).join('');
+            const srvRows = activeVisit.services.map(s => `
+                <div class="flex justify-between items-center bg-sky-50/70 p-2 rounded-xl border border-sky-100 text-xs">
+                    <div><strong>${s.name}</strong></div>
+                    <div class="font-bold text-sky-700">${s.price.toFixed(2)} บ.</div>
+                </div>
+            `).join('');
+            box.innerHTML = drugRows + srvRows || '<p class="text-xs text-slate-400">ยังไม่มีรายการยาหรือบริการ</p>';
+            totalEl.textContent = `${(activeVisit.total || 0).toFixed(2)} บาท`;
+        }
+
         async function sendToDispensing() {
             if (!activeVisit) return;
             activeVisit.status = 'dispensing';
@@ -1311,6 +1458,15 @@
             pa.innerHTML = `
                 <div style="width: 90mm; border: 2px solid #000; padding: 12px; font-family: Kanit, sans-serif;">
                     <div style="font-size:16px; font-weight:bold; border-bottom:1px solid #000; padding-bottom:4px;">คลินิกแพทย์ยตนา-หมอเพชร</div>
+                    <div style="font-size:14px; margin-top:4px;"><strong>ผู้ป่วย:</strong> ${v.patientName} (HN: ${v.hn})</div>
+                    <div style="font-size:18px; font-weight:bold; margin-top:6px;">${d.generic}</div>
+                    <div style="font-size:15px;">${d.thai} จำนวน <strong>${d.qty}</strong></div>
+                    <div style="font-size:16px; margin-top:6px; border:1px solid #333; padding:6px;"><strong>วิธีใช้:</strong> ${d.usage}</div>
+                    <div style="font-size:12px; margin-top:4px;"><strong>คำเตือน:</strong> ${d.warn || 'ใช้ยาตามคำแนะนำแพทย์'}</div>
+                </div>`;
+            window.print();
+        }
+
         async function completeVisitDispensing() {
             const vn = document.getElementById('disp-visit-select').value;
             const v = db.visits.find(x => x.vn === vn);
@@ -1334,6 +1490,19 @@
             populateDispensingSelect();
             refreshAllUI();
         }
+
+        // ==========================================
+        // 11. TAB 5: INVENTORY MANAGEMENT
+        // ==========================================
+        function switchInvTab(name) {
+            document.querySelectorAll('.inv-panel').forEach(p => p.classList.add('hidden'));
+            document.getElementById(`inv-${name}`).classList.remove('hidden');
+            document.querySelectorAll('.inv-tab-btn').forEach(b => {
+                b.className = 'inv-tab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-white/60 text-slate-600';
+            });
+            event.target.className = 'inv-tab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-white text-pink-600 shadow';
+        }
+
         async function addDrugInventory(e) {
             e.preventDefault();
             const drug = {
@@ -1429,7 +1598,7 @@
         // ==========================================
         function renderHistoryTable() {
             const q = document.getElementById('hist-search').value.trim().toLowerCase();
-            const list = db.visits.filter(v => !q || v.vn.toLowerCase().includes(q) || v.hn.includes(q) || v.patientName.toLowerCase().includes(q));
+            const list = db.visits.filter(v => !q || (v.vn && v.vn.toLowerCase().includes(q)) || (v.hn && v.hn.includes(q)) || (v.patientName && v.patientName.toLowerCase().includes(q)));
             document.getElementById('history-table-body').innerHTML = list.map(v => `
                 <tr class="hover:bg-white/60">
                     <td class="p-2.5 font-bold text-sky-700">${v.vn}</td>
@@ -1471,6 +1640,7 @@
 
         window.onload = function() {
             createSakuraPetals();
+            refreshAllUI();
             if (supabaseClient) {
                 syncAllFromSupabase();
             }
