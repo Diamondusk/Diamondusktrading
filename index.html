@@ -21,13 +21,13 @@
             --sky-mid: #BAE6FD;
             --sakura-pink: #FBCFE8;
             --sakura-deep: #F472B6;
-            --y2k-glass: rgba(255, 255, 255, 0.72);
-            --y2k-border: rgba(255, 255, 255, 0.9);
+            --y2k-glass: rgba(255, 255, 255, 0.74);
+            --y2k-border: rgba(255, 255, 255, 0.92);
         }
 
         body {
             font-family: 'Kanit', 'Inter', sans-serif;
-            background: linear-gradient(135deg, #60A5FA 0%, #BAE6FD 35%, #FCE7F3 75%, #F9A8D4 100%);
+            background: linear-gradient(160deg, #38BDF8 0%, #7DD3FC 28%, #E0F2FE 55%, #FCE7F3 82%, #F9A8D4 100%);
             background-attachment: fixed;
             min-height: 100vh;
             overflow-x: hidden;
@@ -37,15 +37,15 @@
         /* Glassmorphism Y2K Card */
         .y2k-card {
             background: var(--y2k-glass);
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
             border: 2px solid var(--y2k-border);
             box-shadow: 0 10px 30px -5px rgba(244, 114, 182, 0.2), 0 4px 15px -3px rgba(56, 189, 248, 0.2);
             border-radius: 1.5rem;
             transition: transform 0.2s ease, box-shadow 0.2s ease;
         }
         .y2k-card:hover {
-            box-shadow: 0 15px 35px -5px rgba(244, 114, 182, 0.3), 0 8px 20px -3px rgba(56, 189, 248, 0.3);
+            box-shadow: 0 15px 35px -5px rgba(244, 114, 182, 0.28), 0 8px 20px -3px rgba(56, 189, 248, 0.28);
         }
 
         .y2k-btn-primary {
@@ -62,7 +62,7 @@
         }
 
         .y2k-btn-secondary {
-            background: rgba(255, 255, 255, 0.85);
+            background: rgba(255, 255, 255, 0.88);
             color: #DB2777;
             border: 2px solid #FBCFE8;
             transition: all 0.2s ease;
@@ -73,7 +73,7 @@
         }
 
         .y2k-input {
-            background: rgba(255, 255, 255, 0.9);
+            background: rgba(255, 255, 255, 0.92);
             border: 2px solid #E0F2FE;
             border-radius: 0.9rem;
             transition: all 0.2s;
@@ -93,39 +93,44 @@
             overflow: hidden;
         }
 
-        /* Drifting Clouds */
+        /* Realistic Volumetric Drifting Clouds */
         .cloud {
             position: absolute;
-            background: rgba(255, 255, 255, 0.75);
+            background: radial-gradient(circle at 50% 35%, rgba(255,255,255,0.96) 0%, rgba(240,249,255,0.86) 55%, rgba(186,230,253,0.45) 100%);
             border-radius: 999px;
-            filter: drop-shadow(0 8px 16px rgba(56, 189, 248, 0.15));
+            filter: blur(2px) drop-shadow(0 18px 28px rgba(14, 116, 144, 0.14));
             animation: driftRight linear infinite;
         }
         .cloud::before, .cloud::after {
             content: '';
             position: absolute;
-            background: rgba(255, 255, 255, 0.8);
+            background: radial-gradient(circle at 45% 30%, rgba(255,255,255,0.98) 0%, rgba(241,245,249,0.85) 60%, rgba(186,230,253,0.35) 100%);
             border-radius: 50%;
+            box-shadow: inset 0 -10px 18px rgba(125, 211, 252, 0.25);
         }
-        .cloud-1 { width: 160px; height: 50px; top: 8%; left: -200px; animation-duration: 38s; }
-        .cloud-1::before { width: 70px; height: 70px; top: -35px; left: 25px; }
-        .cloud-1::after { width: 55px; height: 55px; top: -25px; right: 25px; }
+        .cloud-1 { width: 260px; height: 72px; top: 6%; left: -320px; animation-duration: 55s; opacity: 0.92; }
+        .cloud-1::before { width: 120px; height: 110px; top: -54px; left: 36px; }
+        .cloud-1::after { width: 92px; height: 86px; top: -38px; right: 34px; }
 
-        .cloud-2 { width: 220px; height: 65px; top: 22%; left: -260px; animation-duration: 52s; animation-delay: 8s; opacity: 0.65; }
-        .cloud-2::before { width: 90px; height: 90px; top: -45px; left: 35px; }
-        .cloud-2::after { width: 75px; height: 75px; top: -30px; right: 35px; }
+        .cloud-2 { width: 340px; height: 92px; top: 20%; left: -420px; animation-duration: 72s; animation-delay: 10s; opacity: 0.85; }
+        .cloud-2::before { width: 155px; height: 138px; top: -68px; left: 52px; }
+        .cloud-2::after { width: 118px; height: 108px; top: -48px; right: 48px; }
 
-        .cloud-3 { width: 130px; height: 42px; top: 55%; left: -180px; animation-duration: 44s; animation-delay: 16s; opacity: 0.55; }
-        .cloud-3::before { width: 55px; height: 55px; top: -28px; left: 20px; }
-        .cloud-3::after { width: 45px; height: 45px; top: -20px; right: 20px; }
+        .cloud-3 { width: 210px; height: 58px; top: 52%; left: -280px; animation-duration: 62s; animation-delay: 18s; opacity: 0.72; }
+        .cloud-3::before { width: 96px; height: 88px; top: -42px; left: 30px; }
+        .cloud-3::after { width: 76px; height: 68px; top: -30px; right: 28px; }
 
-        .cloud-4 { width: 190px; height: 56px; top: 78%; left: -230px; animation-duration: 60s; animation-delay: 3s; opacity: 0.6; }
-        .cloud-4::before { width: 80px; height: 80px; top: -40px; left: 30px; }
-        .cloud-4::after { width: 60px; height: 60px; top: -25px; right: 30px; }
+        .cloud-4 { width: 290px; height: 78px; top: 75%; left: -360px; animation-duration: 84s; animation-delay: 4s; opacity: 0.78; }
+        .cloud-4::before { width: 132px; height: 120px; top: -58px; left: 42px; }
+        .cloud-4::after { width: 98px; height: 90px; top: -42px; right: 40px; }
+
+        .cloud-5 { width: 180px; height: 48px; top: 36%; left: -240px; animation-duration: 48s; animation-delay: 24s; opacity: 0.65; }
+        .cloud-5::before { width: 82px; height: 72px; top: -36px; left: 26px; }
+        .cloud-5::after { width: 64px; height: 58px; top: -26px; right: 24px; }
 
         @keyframes driftRight {
             from { transform: translateX(0); }
-            to { transform: translateX(calc(100vw + 350px)); }
+            to { transform: translateX(calc(100vw + 520px)); }
         }
 
         /* Falling Sakura Petals */
@@ -180,12 +185,13 @@
     </style>
 </head>
 <body>
-    <!-- Animated Sky, Clouds & Sakura Background -->
+    <!-- Animated Sky, Realistic Clouds & Sakura Background -->
     <div id="bg-container">
         <div class="cloud cloud-1"></div>
         <div class="cloud cloud-2"></div>
         <div class="cloud cloud-3"></div>
         <div class="cloud cloud-4"></div>
+        <div class="cloud cloud-5"></div>
         <div id="sakura-layer"></div>
     </div>
 
@@ -200,7 +206,6 @@
         <!-- ========================================== -->
         <div id="auth-screen" class="flex-1 flex items-center justify-center p-4">
             <div class="y2k-card w-full max-w-md p-6 sm:p-8 relative overflow-hidden">
-                <!-- Decorative Y2K Sparkle Badge -->
                 <div class="absolute -top-6 -right-6 w-24 h-24 bg-gradient-to-br from-sky-300 to-pink-300 rounded-full opacity-40 blur-xl"></div>
                 
                 <div class="text-center mb-6">
@@ -213,7 +218,7 @@
                     <h2 class="text-lg sm:text-xl font-semibold text-pink-600">
                         แพทย์ยตนา - หมอเพชร
                     </h2>
-                    <p class="text-xs text-slate-500 mt-1">ระบบบริหารจัดการคลินิกแบบครบวงจร</p>
+                    <p class="text-xs text-slate-500 mt-1">ระบบบริหารจัดการคลินิกแบบครบวงจร (พ.ศ.)</p>
                 </div>
 
                 <!-- Auth Tabs -->
@@ -312,7 +317,6 @@
             <header class="sticky top-0 z-40 bg-white/75 backdrop-blur-xl border-b-2 border-white shadow-sm">
                 <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5">
                     <div class="flex flex-wrap items-center justify-between gap-2">
-                        <!-- Brand -->
                         <div class="flex items-center gap-2.5">
                             <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-400 to-pink-400 flex items-center justify-center text-white shadow">
                                 <i class="fa-solid fa-heart-pulse text-lg"></i>
@@ -325,7 +329,6 @@
                             </div>
                         </div>
 
-                        <!-- Logout & Sync -->
                         <div class="flex items-center gap-2">
                             <span id="live-clock" class="hidden sm:inline-block text-xs bg-sky-50 text-sky-700 px-3 py-1.5 rounded-full font-medium border border-sky-100"></span>
                             <button onclick="syncAllFromSupabase()" class="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-semibold border border-emerald-200 transition" title="ซิงค์ข้อมูลจาก Supabase">
@@ -337,7 +340,6 @@
                         </div>
                     </div>
 
-                    <!-- Horizontal Scrollable Navigation Pills -->
                     <nav class="flex items-center gap-1.5 sm:gap-2 mt-2.5 overflow-x-auto pb-1 no-scrollbar" id="main-nav">
                         <button data-tab="register-patient" onclick="switchTab('register-patient')" class="nav-pill whitespace-nowrap px-3 sm:px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition flex items-center gap-1.5">
                             <i class="fa-solid fa-user-plus"></i> 1. ลงทะเบียนผู้ป่วย
@@ -368,11 +370,10 @@
             <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6">
 
                 <!-- ========================================== -->
-                <!-- TAB 1: ลงทะเบียนผู้ป่วย (Bento Grid)         -->
+                <!-- TAB 1: ลงทะเบียนผู้ป่วย + บัตรประจำตัว       -->
                 <!-- ========================================== -->
                 <section id="tab-register-patient" class="tab-section space-y-4">
                     <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-                        <!-- Form Card -->
                         <div class="lg:col-span-8 y2k-card p-5 sm:p-6">
                             <div class="flex items-center justify-between mb-4">
                                 <h2 class="text-lg font-bold text-sky-700 flex items-center gap-2">
@@ -402,8 +403,9 @@
                                     <input type="text" id="pt-cid" required maxlength="13" pattern="^[0-9]{13}$" class="y2k-input w-full px-3 py-2 text-sm" placeholder="xxxxxxxxxxxxx">
                                 </div>
                                 <div class="sm:col-span-4">
-                                    <label class="block text-xs font-semibold text-slate-600 mb-1">วันเกิด *</label>
+                                    <label class="block text-xs font-semibold text-slate-600 mb-1">วันเกิด (แสดงผล พ.ศ.) *</label>
                                     <input type="date" id="pt-dob" required onchange="calculateAgeFromDob()" class="y2k-input w-full px-3 py-2 text-sm">
+                                    <p id="pt-dob-be" class="text-[11px] text-sky-600 mt-0.5 font-medium"></p>
                                 </div>
                                 <div class="sm:col-span-2">
                                     <label class="block text-xs font-semibold text-slate-600 mb-1">อายุ (ปี)</label>
@@ -433,21 +435,23 @@
                                     <label class="block text-xs font-semibold text-slate-600 mb-1">จังหวัด</label>
                                     <input type="text" id="pt-province" class="y2k-input w-full px-3 py-2 text-sm" placeholder="จังหวัด">
                                 </div>
-                                <div class="sm:col-span-12 flex justify-end gap-2 mt-2">
-                                    <button type="reset" onclick="document.getElementById('pt-age').value=''" class="y2k-btn-secondary px-5 py-2.5 rounded-xl text-sm font-semibold">ล้างข้อมูล</button>
+                                <div class="sm:col-span-12 flex flex-wrap justify-end gap-2 mt-2">
+                                    <button type="reset" onclick="document.getElementById('pt-age').value=''; document.getElementById('pt-dob-be').textContent='';" class="y2k-btn-secondary px-5 py-2.5 rounded-xl text-sm font-semibold">ล้างข้อมูล</button>
+                                    <button type="button" onclick="printLastPatientCard()" id="btn-print-last-card" class="hidden px-5 py-2.5 rounded-xl text-sm font-semibold bg-sky-100 text-sky-800 hover:bg-sky-200 transition">
+                                        <i class="fa-solid fa-address-card mr-1.5"></i> พิมพ์นามบัตรผู้ป่วยล่าสุด
+                                    </button>
                                     <button type="submit" class="y2k-btn-primary px-6 py-2.5 rounded-xl text-sm font-semibold">
-                                        <i class="fa-solid fa-save mr-1.5"></i> บันทึกผู้ป่วย
+                                        <i class="fa-solid fa-save mr-1.5"></i> บันทึกผู้ป่วย & สร้างบัตร
                                     </button>
                                 </div>
                             </form>
                         </div>
 
-                        <!-- Bento Summary & Recent List -->
                         <div class="lg:col-span-4 flex flex-col gap-4">
                             <div class="y2k-card p-5 bg-gradient-to-br from-sky-400/20 to-pink-400/20">
                                 <p class="text-xs font-semibold text-slate-600">จำนวนผู้ป่วยในระบบ</p>
                                 <h3 id="stat-total-patients" class="text-4xl font-bold text-pink-600 mt-1">0</h3>
-                                <p class="text-xs text-slate-500 mt-1"><i class="fa-solid fa-sparkles text-sky-500"></i> สร้าง HN 6 หลักอัตโนมัติไม่ซ้ำกัน</p>
+                                <p class="text-xs text-slate-500 mt-1"><i class="fa-solid fa-sparkles text-sky-500"></i> สร้าง HN 6 หลักอัตโนมัติ & นามบัตรผู้ป่วย</p>
                             </div>
                             <div class="y2k-card p-4 flex-1">
                                 <h3 class="text-sm font-bold text-slate-700 mb-3">ผู้ป่วยลงทะเบียนล่าสุด</h3>
@@ -458,10 +462,9 @@
                 </section>
 
                 <!-- ========================================== -->
-                <!-- TAB 2: คัดกรอง ซักประวัติ และตรวจร่างกาย     -->
+                <!-- TAB 2: คัดกรอง ซักประวัติ และ Template       -->
                 <!-- ========================================== -->
                 <section id="tab-screening" class="tab-section hidden space-y-4">
-                    <!-- Search Patient Card -->
                     <div class="y2k-card p-4 sm:p-5">
                         <div class="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center">
                             <div class="flex-1 relative">
@@ -473,7 +476,6 @@
                         <div id="scr-search-results" class="mt-2 space-y-1.5 max-h-40 overflow-y-auto"></div>
                     </div>
 
-                    <!-- Nested Sticky Header for Active Patient Visit -->
                     <div id="active-patient-banner" class="hidden sticky top-[110px] z-30 y2k-card p-3 sm:p-4 bg-gradient-to-r from-sky-500/90 to-pink-500/90 text-white border-2 border-white shadow-lg">
                         <div class="flex flex-wrap items-center justify-between gap-2">
                             <div class="flex items-center gap-3">
@@ -490,14 +492,12 @@
                                 </div>
                             </div>
                             <button type="button" onclick="pullPastHistory()" class="px-3 py-1.5 bg-white text-pink-600 rounded-xl text-xs font-bold shadow hover:bg-pink-50">
-                                <i class="fa-solid fa-clock-rotate-left mr-1"></i> ดึง Past History เดิม
+                                <i class="fa-solid fa-clock-rotate-left mr-1"></i> ดึง Past & Family History เดิม
                             </button>
                         </div>
                     </div>
 
-                    <!-- Bento Screening Form -->
                     <form id="screening-form" onsubmit="saveScreening(event)" class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-                        <!-- Vital Signs Bento -->
                         <div class="lg:col-span-5 y2k-card p-5 space-y-3">
                             <h3 class="text-sm font-bold text-sky-700"><i class="fa-solid fa-heart-pulse mr-1"></i> สัดส่วน & สัญญาณชีพ (Vital Signs)</h3>
                             <div class="grid grid-cols-3 gap-2.5">
@@ -538,32 +538,79 @@
                             </div>
                         </div>
 
-                        <!-- History & Diagnosis Bento -->
                         <div class="lg:col-span-7 y2k-card p-5 space-y-3">
-                            <h3 class="text-sm font-bold text-pink-600"><i class="fa-solid fa-stethoscope mr-1"></i> ซักประวัติ ตรวจร่างกาย และวินิจฉัย</h3>
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <h3 class="text-sm font-bold text-pink-600"><i class="fa-solid fa-stethoscope mr-1"></i> ซักประวัติ ตรวจร่างกาย และวินิจฉัย</h3>
+                                <!-- Global Template Controls -->
+                                <div class="flex flex-wrap items-center gap-1.5">
+                                    <select id="tpl-all-select" class="y2k-input px-2 py-1 text-xs" onchange="applyFullTemplate(this.value)">
+                                        <option value="">-- เรียกใช้ Template ทั้งหมด --</option>
+                                    </select>
+                                    <button type="button" onclick="saveFullTemplate()" class="px-2.5 py-1 bg-purple-100 hover:bg-purple-200 text-purple-700 rounded-lg text-xs font-semibold">
+                                        <i class="fa-solid fa-bookmark mr-1"></i> บันทึกทั้งหมด
+                                    </button>
+                                </div>
+                            </div>
+
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                 <div>
-                                    <label class="text-xs font-semibold text-slate-600">Chief Complaint (CC)</label>
+                                    <div class="flex items-center justify-between mb-1">
+                                        <label class="text-xs font-semibold text-slate-600">Chief Complaint (CC)</label>
+                                        <div class="flex gap-1">
+                                            <button type="button" onclick="saveFieldTemplate('cc')" class="text-[10px] px-1.5 py-0.5 bg-sky-100 text-sky-700 rounded hover:bg-sky-200">+Template</button>
+                                            <button type="button" onclick="openFieldTemplatePicker('cc')" class="text-[10px] px-1.5 py-0.5 bg-pink-100 text-pink-700 rounded hover:bg-pink-200">เรียกใช้</button>
+                                        </div>
+                                    </div>
                                     <textarea id="scr-cc" rows="2" class="y2k-input w-full px-3 py-2 text-sm" placeholder="อาการสำคัญที่มาตรวจ"></textarea>
                                 </div>
                                 <div>
-                                    <label class="text-xs font-semibold text-slate-600">Present Illness (PI)</label>
+                                    <div class="flex items-center justify-between mb-1">
+                                        <label class="text-xs font-semibold text-slate-600">Present Illness (PI)</label>
+                                        <div class="flex gap-1">
+                                            <button type="button" onclick="saveFieldTemplate('pi')" class="text-[10px] px-1.5 py-0.5 bg-sky-100 text-sky-700 rounded hover:bg-sky-200">+Template</button>
+                                            <button type="button" onclick="openFieldTemplatePicker('pi')" class="text-[10px] px-1.5 py-0.5 bg-pink-100 text-pink-700 rounded hover:bg-pink-200">เรียกใช้</button>
+                                        </div>
+                                    </div>
                                     <textarea id="scr-pi" rows="2" class="y2k-input w-full px-3 py-2 text-sm" placeholder="ประวัติเจ็บป่วยปัจจุบัน"></textarea>
                                 </div>
                                 <div>
-                                    <label class="text-xs font-semibold text-slate-600">Past History (PH)</label>
+                                    <div class="flex items-center justify-between mb-1">
+                                        <label class="text-xs font-semibold text-slate-600">Past History (PH)</label>
+                                        <div class="flex gap-1">
+                                            <button type="button" onclick="saveFieldTemplate('ph')" class="text-[10px] px-1.5 py-0.5 bg-sky-100 text-sky-700 rounded hover:bg-sky-200">+Template</button>
+                                            <button type="button" onclick="openFieldTemplatePicker('ph')" class="text-[10px] px-1.5 py-0.5 bg-pink-100 text-pink-700 rounded hover:bg-pink-200">เรียกใช้</button>
+                                        </div>
+                                    </div>
                                     <textarea id="scr-ph" rows="2" class="y2k-input w-full px-3 py-2 text-sm" placeholder="โรคประจำตัว / แพ้ยา"></textarea>
                                 </div>
                                 <div>
-                                    <label class="text-xs font-semibold text-slate-600">Family History (FH)</label>
+                                    <div class="flex items-center justify-between mb-1">
+                                        <label class="text-xs font-semibold text-slate-600">Family History (FH)</label>
+                                        <div class="flex gap-1">
+                                            <button type="button" onclick="saveFieldTemplate('fh')" class="text-[10px] px-1.5 py-0.5 bg-sky-100 text-sky-700 rounded hover:bg-sky-200">+Template</button>
+                                            <button type="button" onclick="openFieldTemplatePicker('fh')" class="text-[10px] px-1.5 py-0.5 bg-pink-100 text-pink-700 rounded hover:bg-pink-200">เรียกใช้</button>
+                                        </div>
+                                    </div>
                                     <textarea id="scr-fh" rows="2" class="y2k-input w-full px-3 py-2 text-sm" placeholder="ประวัติครอบครัว"></textarea>
                                 </div>
                                 <div>
-                                    <label class="text-xs font-semibold text-slate-600">Physical Examination (PE)</label>
+                                    <div class="flex items-center justify-between mb-1">
+                                        <label class="text-xs font-semibold text-slate-600">Physical Examination (PE)</label>
+                                        <div class="flex gap-1">
+                                            <button type="button" onclick="saveFieldTemplate('pe')" class="text-[10px] px-1.5 py-0.5 bg-sky-100 text-sky-700 rounded hover:bg-sky-200">+Template</button>
+                                            <button type="button" onclick="openFieldTemplatePicker('pe')" class="text-[10px] px-1.5 py-0.5 bg-pink-100 text-pink-700 rounded hover:bg-pink-200">เรียกใช้</button>
+                                        </div>
+                                    </div>
                                     <textarea id="scr-pe" rows="2" class="y2k-input w-full px-3 py-2 text-sm" placeholder="ผลการตรวจร่างกาย"></textarea>
                                 </div>
                                 <div>
-                                    <label class="text-xs font-semibold text-slate-600">Diagnosis (Dx) *</label>
+                                    <div class="flex items-center justify-between mb-1">
+                                        <label class="text-xs font-semibold text-slate-600">Diagnosis (Dx) *</label>
+                                        <div class="flex gap-1">
+                                            <button type="button" onclick="saveFieldTemplate('dx')" class="text-[10px] px-1.5 py-0.5 bg-sky-100 text-sky-700 rounded hover:bg-sky-200">+Template</button>
+                                            <button type="button" onclick="openFieldTemplatePicker('dx')" class="text-[10px] px-1.5 py-0.5 bg-pink-100 text-pink-700 rounded hover:bg-pink-200">เรียกใช้</button>
+                                        </div>
+                                    </div>
                                     <textarea id="scr-dx" required rows="2" class="y2k-input w-full px-3 py-2 text-sm border-pink-300" placeholder="การวินิจฉัยโรค"></textarea>
                                 </div>
                             </div>
@@ -577,31 +624,47 @@
                 </section>
 
                 <!-- ========================================== -->
-                <!-- TAB 3: สั่งยา การรักษา และหัตถการ + ใบรับรอง -->
+                <!-- TAB 3: สั่งยา รักษา หัตถการ นัดหมาย & ใบรับรอง -->
                 <!-- ========================================== -->
                 <section id="tab-prescription" class="tab-section hidden space-y-4">
                     <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-                        <!-- Left: Select Visit & Add Items -->
+                        <!-- Left: Search Open Visit & Add Items -->
                         <div class="lg:col-span-7 space-y-4">
-                            <div class="y2k-card p-4 sm:p-5">
-                                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-                                    <h3 class="text-sm font-bold text-sky-700"><i class="fa-solid fa-user-check mr-1"></i> เลือก Visit ที่กำลังรักษา</h3>
-                                    <select id="rx-visit-select" onchange="loadVisitForRx()" class="y2k-input px-3 py-1.5 text-sm min-w-[240px]">
+                            <div class="y2k-card p-4 sm:p-5 space-y-3">
+                                <div class="flex flex-wrap items-center justify-between gap-2">
+                                    <h3 class="text-sm font-bold text-sky-700"><i class="fa-solid fa-user-check mr-1"></i> เลือก Visit ที่เปิดอยู่</h3>
+                                    <span class="text-[11px] bg-emerald-100 text-emerald-700 px-2.5 py-0.5 rounded-full font-semibold">เฉพาะ Visit ที่ยังไม่ปิด</span>
+                                </div>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                    <div class="relative">
+                                        <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-sky-400 text-xs"></i>
+                                        <input type="text" id="rx-visit-search" oninput="populateRxDropdowns()" class="y2k-input w-full pl-8 pr-3 py-1.5 text-xs" placeholder="ค้นหาชื่อ-นามสกุล, HN, บัตรปชช., VN...">
+                                    </div>
+                                    <select id="rx-visit-select" onchange="loadVisitForRx()" class="y2k-input px-3 py-1.5 text-sm">
                                         <option value="">-- เลือก Visit --</option>
                                     </select>
                                 </div>
-                                <div id="rx-dx-display" class="bg-pink-50/80 border border-pink-200 rounded-xl p-3 text-sm text-pink-800">
-                                    <strong>Diagnosis:</strong> <span id="rx-dx-text">-</span>
+                                <div id="rx-dx-display" class="bg-pink-50/80 border border-pink-200 rounded-xl p-3 text-sm text-pink-800 flex flex-wrap justify-between items-center gap-2">
+                                    <div><strong>Diagnosis:</strong> <span id="rx-dx-text">-</span></div>
+                                    <button onclick="printVisitHistorySummary()" class="px-2.5 py-1 bg-white text-pink-600 border border-pink-200 rounded-lg text-xs font-semibold hover:bg-pink-100">
+                                        <i class="fa-solid fa-print mr-1"></i> พิมพ์ประวัติ Visit นี้
+                                    </button>
                                 </div>
                             </div>
 
-                            <!-- Add Drug Form -->
+                            <!-- Add Drug Form (Searchable) -->
                             <div class="y2k-card p-4 sm:p-5 space-y-3">
-                                <h3 class="text-sm font-bold text-slate-700"><i class="fa-solid fa-capsules text-pink-500 mr-1"></i> สั่งจ่ายยา / เวชภัณฑ์</h3>
+                                <div class="flex flex-wrap items-center justify-between gap-2">
+                                    <h3 class="text-sm font-bold text-slate-700"><i class="fa-solid fa-capsules text-pink-500 mr-1"></i> สั่งจ่ายยา / เวชภัณฑ์</h3>
+                                    <select id="standing-order-select" onchange="applyStandingOrder(this.value)" class="y2k-input px-2 py-1 text-xs">
+                                        <option value="">-- เรียกใช้ Standing Order --</option>
+                                    </select>
+                                </div>
                                 <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
                                     <div class="sm:col-span-6">
-                                        <label class="text-[11px] font-semibold text-slate-600">เลือกรายการยา</label>
-                                        <select id="rx-drug-select" onchange="onSelectRxDrug()" class="y2k-input w-full px-3 py-2 text-sm"></select>
+                                        <label class="text-[11px] font-semibold text-slate-600">พิมพ์ค้นหาชื่อยาจากสต็อก *</label>
+                                        <input type="text" id="rx-drug-search" list="rx-drug-datalist" oninput="onSearchRxDrug()" class="y2k-input w-full px-3 py-2 text-sm" placeholder="พิมพ์ชื่อยาภาษาอังกฤษ หรือไทย...">
+                                        <datalist id="rx-drug-datalist"></datalist>
                                     </div>
                                     <div class="sm:col-span-3">
                                         <label class="text-[11px] font-semibold text-slate-600">จำนวน (เม็ด/หน่วย)</label>
@@ -609,10 +672,10 @@
                                     </div>
                                     <div class="sm:col-span-3">
                                         <label class="text-[11px] font-semibold text-slate-600">ราคาขาย/หน่วย</label>
-                                        <input type="number" id="rx-drug-price" class="y2k-input w-full px-3 py-2 text-sm">
+                                        <input type="number" step="0.01" id="rx-drug-price" class="y2k-input w-full px-3 py-2 text-sm">
                                     </div>
                                     <div class="sm:col-span-12">
-                                        <label class="text-[11px] font-semibold text-slate-600">วิธีใช้ยา (เลือกหรือกรอกเอง)</label>
+                                        <label class="text-[11px] font-semibold text-slate-600">วิธีใช้ยา</label>
                                         <input type="text" id="rx-drug-usage" list="usage-presets" class="y2k-input w-full px-3 py-2 text-sm" placeholder="เช่น รับประทานครั้งละ 1 เม็ด วันละ 3 ครั้ง หลังอาหาร">
                                         <datalist id="usage-presets">
                                             <option value="รับประทานครั้งละ 1 เม็ด วันละ 3 ครั้ง หลังอาหาร เช้า กลางวัน เย็น">
@@ -621,28 +684,64 @@
                                         </datalist>
                                     </div>
                                 </div>
-                                <button onclick="addDrugToRx()" class="y2k-btn-secondary w-full py-2 rounded-xl text-sm font-semibold">
-                                    <i class="fa-solid fa-plus mr-1"></i> เพิ่มรายการยา
-                                </button>
+                                <div class="flex flex-wrap gap-2">
+                                    <button onclick="addDrugToRx()" class="y2k-btn-secondary flex-1 py-2 rounded-xl text-sm font-semibold">
+                                        <i class="fa-solid fa-plus mr-1"></i> เพิ่มรายการยา
+                                    </button>
+                                    <button onclick="saveStandingOrder()" class="px-4 py-2 bg-purple-100 hover:bg-purple-200 text-purple-700 rounded-xl text-xs font-semibold">
+                                        <i class="fa-solid fa-bookmark mr-1"></i> บันทึกเป็น Standing Order
+                                    </button>
+                                </div>
                             </div>
 
                             <!-- Add Service / Procedure -->
                             <div class="y2k-card p-4 sm:p-5 space-y-3">
                                 <h3 class="text-sm font-bold text-slate-700"><i class="fa-solid fa-kit-medical text-sky-500 mr-1"></i> หัตถการ และค่าบริการ</h3>
-                                <div class="flex flex-col sm:flex-row gap-2.5">
-                                    <select id="rx-service-select" class="y2k-input flex-1 px-3 py-2 text-sm"></select>
-                                    <button onclick="addServiceToRx()" class="y2k-btn-secondary px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap">
-                                        <i class="fa-solid fa-plus mr-1"></i> เพิ่มค่าบริการ
-                                    </button>
+                                <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+                                    <div class="sm:col-span-4">
+                                        <select id="rx-service-category" class="y2k-input w-full px-3 py-2 text-sm">
+                                            <option value="service">2. ค่าบริการ</option>
+                                            <option value="procedure">3. ค่าหัตถการ</option>
+                                            <option value="supply">4. ค่าเวชภัณฑ์</option>
+                                        </select>
+                                    </div>
+                                    <div class="sm:col-span-5">
+                                        <select id="rx-service-select" class="y2k-input w-full px-3 py-2 text-sm"></select>
+                                    </div>
+                                    <div class="sm:col-span-3">
+                                        <button onclick="addServiceToRx()" class="y2k-btn-secondary w-full py-2 rounded-xl text-sm font-semibold">
+                                            <i class="fa-solid fa-plus mr-1"></i> เพิ่ม
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Advice & Appointment -->
+                            <div class="y2k-card p-4 sm:p-5 space-y-3">
+                                <h3 class="text-sm font-bold text-slate-700"><i class="fa-solid fa-calendar-check text-emerald-500 mr-1"></i> การให้คำแนะนำ และการนัดหมาย</h3>
+                                <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+                                    <div class="sm:col-span-12">
+                                        <label class="text-[11px] font-semibold text-slate-600">คำแนะนำสำหรับผู้ป่วย</label>
+                                        <textarea id="rx-advice" rows="2" class="y2k-input w-full px-3 py-2 text-sm" placeholder="เช่น ดื่มน้ำมากๆ พักผ่อนให้เพียงพอ หากอาการไม่ดีขึ้นให้กลับมาพบแพทย์"></textarea>
+                                    </div>
+                                    <div class="sm:col-span-5">
+                                        <label class="text-[11px] font-semibold text-slate-600">วันนัดครั้งถัดไป</label>
+                                        <input type="date" id="rx-appt-date" onchange="updateApptBeLabel()" class="y2k-input w-full px-3 py-2 text-sm">
+                                        <p id="rx-appt-date-be" class="text-[11px] text-emerald-600 mt-0.5 font-medium"></p>
+                                    </div>
+                                    <div class="sm:col-span-7">
+                                        <label class="text-[11px] font-semibold text-slate-600">เหตุผล / รายละเอียดการนัด</label>
+                                        <input type="text" id="rx-appt-note" class="y2k-input w-full px-3 py-2 text-sm" placeholder="เช่น ติดตามอาการ, ดูผลเลือด, ตัดไหม">
+                                    </div>
                                 </div>
                             </div>
                         </div>
 
-                        <!-- Right: Summary, Receipt A5 & Certificates A4 -->
+                        <!-- Right: Summary (Editable/Deletable), Receipt A5, Appt Card & Certificates A4 -->
                         <div class="lg:col-span-5 space-y-4">
                             <div class="y2k-card p-5">
-                                <h3 class="text-sm font-bold text-slate-700 mb-3">สรุปค่ารักษา & รายการสั่งจ่าย</h3>
-                                <div id="rx-items-list" class="space-y-2 max-h-60 overflow-y-auto mb-3 text-sm"></div>
+                                <h3 class="text-sm font-bold text-slate-700 mb-3">สรุปค่ารักษา & รายการสั่งจ่าย (แก้ไข/ลบได้)</h3>
+                                <div id="rx-items-list" class="space-y-2 max-h-72 overflow-y-auto mb-3 text-sm"></div>
                                 <div class="border-t border-pink-200 pt-3 flex items-center justify-between text-lg font-bold">
                                     <span>ยอดรวมทั้งหมด</span>
                                     <span id="rx-total-price" class="text-pink-600">0.00 บาท</span>
@@ -652,9 +751,12 @@
                                 </button>
 
                                 <!-- Print Buttons -->
-                                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 mt-3">
+                                <div class="grid grid-cols-2 gap-2 mt-3">
                                     <button onclick="printReceiptA5()" class="px-2 py-2 bg-sky-100 hover:bg-sky-200 text-sky-800 rounded-xl text-xs font-semibold">
-                                        <i class="fa-solid fa-receipt block mb-1"></i> ใบเสร็จ (A5)
+                                        <i class="fa-solid fa-receipt block mb-1"></i> ใบเสร็จ (4 หมวด)
+                                    </button>
+                                    <button onclick="printAppointmentCard()" class="px-2 py-2 bg-emerald-100 hover:bg-emerald-200 text-emerald-800 rounded-xl text-xs font-semibold">
+                                        <i class="fa-solid fa-calendar-days block mb-1"></i> พิมพ์บัตรนัด
                                     </button>
                                     <button onclick="printMedCertA4('general')" class="px-2 py-2 bg-pink-100 hover:bg-pink-200 text-pink-800 rounded-xl text-xs font-semibold">
                                         <i class="fa-solid fa-file-medical block mb-1"></i> ใบรับรองแพทย์ (A4)
@@ -693,12 +795,11 @@
                 <!-- ========================================== -->
                 <section id="tab-inventory" class="tab-section hidden space-y-4">
                     <div class="flex flex-wrap gap-2">
-                        <button onclick="switchInvTab('drug')" class="inv-tab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-white text-pink-600 shadow">1. คลังยา (FEFO)</button>
-                        <button onclick="switchInvTab('supply')" class="inv-tab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-white/60 text-slate-600">2. เวชภัณฑ์</button>
-                        <button onclick="switchInvTab('service')" class="inv-tab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-white/60 text-slate-600">3. ค่าบริการ/หัตถการ</button>
+                        <button onclick="switchInvTab('drug', this)" class="inv-tab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-white text-pink-600 shadow">1. คลังยา (FEFO)</button>
+                        <button onclick="switchInvTab('supply', this)" class="inv-tab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-white/60 text-slate-600">2. เวชภัณฑ์</button>
+                        <button onclick="switchInvTab('service', this)" class="inv-tab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-white/60 text-slate-600">3. ค่าบริการ/หัตถการ</button>
                     </div>
 
-                    <!-- Drug Stock Panel -->
                     <div id="inv-drug" class="inv-panel y2k-card p-5 space-y-4">
                         <form onsubmit="addDrugInventory(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
                             <input type="text" id="inv-d-generic" required class="y2k-input px-3 py-2 text-sm" placeholder="ชื่อสามัญของยา">
@@ -718,7 +819,7 @@
                                     <tr>
                                         <th class="p-2.5 rounded-l-lg">ชื่อสามัญ / ชื่อไทย</th>
                                         <th class="p-2.5">คงเหลือ</th>
-                                        <th class="p-2.5">วันหมดอายุ (FEFO)</th>
+                                        <th class="p-2.5">วันหมดอายุ (พ.ศ.)</th>
                                         <th class="p-2.5">ต้นทุน / ขาย</th>
                                         <th class="p-2.5 rounded-r-lg">สถานะ</th>
                                     </tr>
@@ -728,7 +829,6 @@
                         </div>
                     </div>
 
-                    <!-- Supply Panel -->
                     <div id="inv-supply" class="inv-panel hidden y2k-card p-5 space-y-4">
                         <form onsubmit="addSupplyInventory(event)" class="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-6 gap-3">
                             <input type="text" id="inv-s-name" required class="y2k-input px-3 py-2 text-sm" placeholder="รายการเวชภัณฑ์">
@@ -744,7 +844,7 @@
                                     <tr>
                                         <th class="p-2.5">รายการเวชภัณฑ์</th>
                                         <th class="p-2.5">คงเหลือ</th>
-                                        <th class="p-2.5">วันหมดอายุ</th>
+                                        <th class="p-2.5">วันหมดอายุ (พ.ศ.)</th>
                                         <th class="p-2.5">ต้นทุน / ขาย</th>
                                     </tr>
                                 </thead>
@@ -753,7 +853,6 @@
                         </div>
                     </div>
 
-                    <!-- Service Panel -->
                     <div id="inv-service" class="inv-panel hidden y2k-card p-5 space-y-4">
                         <form onsubmit="addServiceInventory(event)" class="flex flex-col sm:flex-row gap-3">
                             <input type="text" id="inv-srv-name" required class="y2k-input flex-1 px-3 py-2 text-sm" placeholder="ชื่อค่าบริการ / หัตถการ">
@@ -775,9 +874,25 @@
                 </section>
 
                 <!-- ========================================== -->
-                <!-- TAB 6: ระบบหลังบ้านวิเคราะห์การเงิน          -->
+                <!-- TAB 6: ระบบหลังบ้านวิเคราะห์การเงิน + ตัวกรอง -->
                 <!-- ========================================== -->
                 <section id="tab-finance" class="tab-section hidden space-y-4">
+                    <div class="y2k-card p-4 flex flex-wrap items-center justify-between gap-3">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="text-xs font-bold text-slate-600"><i class="fa-solid fa-filter mr-1"></i> ตัวกรอง:</span>
+                            <select id="fin-mode" onchange="onFinanceModeChange()" class="y2k-input px-3 py-1.5 text-xs font-semibold">
+                                <option value="all">ทั้งหมด</option>
+                                <option value="daily">สรุปรายวัน</option>
+                                <option value="monthly">สรุปรายเดือน</option>
+                            </select>
+                            <input type="date" id="fin-date" onchange="renderFinanceChart()" class="y2k-input px-3 py-1.5 text-xs hidden">
+                            <input type="month" id="fin-month" onchange="renderFinanceChart()" class="y2k-input px-3 py-1.5 text-xs hidden">
+                        </div>
+                        <button onclick="renderFinanceChart()" class="y2k-btn-secondary px-4 py-1.5 rounded-xl text-xs font-semibold">
+                            <i class="fa-solid fa-chart-column mr-1"></i> เปรียบเทียบข้อมูล
+                        </button>
+                    </div>
+
                     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                         <div class="y2k-card p-5">
                             <p class="text-xs text-slate-500 font-semibold">รายรับรวม (บาท)</p>
@@ -797,7 +912,7 @@
                         </div>
                     </div>
                     <div class="y2k-card p-5">
-                        <h3 class="text-sm font-bold text-slate-700 mb-3">กราฟเปรียบเทียบรายรับ ต้นทุน และกำไร</h3>
+                        <h3 class="text-sm font-bold text-slate-700 mb-3" id="fin-chart-title">กราฟเปรียบเทียบรายรับ ต้นทุน และกำไร</h3>
                         <div class="h-72 w-full">
                             <canvas id="financeChart"></canvas>
                         </div>
@@ -805,7 +920,7 @@
                 </section>
 
                 <!-- ========================================== -->
-                <!-- TAB 7: ระบบประวัติการรักษา                  -->
+                <!-- TAB 7: ระบบประวัติการรักษา (ดูรายละเอียดได้) -->
                 <!-- ========================================== -->
                 <section id="tab-history" class="tab-section hidden space-y-4">
                     <div class="y2k-card p-5">
@@ -817,10 +932,12 @@
                                 <thead class="bg-sky-50 text-sky-800 text-xs">
                                     <tr>
                                         <th class="p-2.5">Visit Number</th>
+                                        <th class="p-2.5">วันที่ (พ.ศ.)</th>
                                         <th class="p-2.5">HN / ชื่อผู้ป่วย</th>
                                         <th class="p-2.5">Diagnosis</th>
                                         <th class="p-2.5">ยอดรวม</th>
                                         <th class="p-2.5">สถานะ</th>
+                                        <th class="p-2.5">จัดการ</th>
                                     </tr>
                                 </thead>
                                 <tbody id="history-table-body" class="divide-y divide-white"></tbody>
@@ -833,8 +950,36 @@
         </div>
     </div>
 
-    <!-- Printable Area (Hidden on screen, visible on print) -->
+    <!-- Printable Area -->
     <div id="print-area" class="hidden"></div>
+
+    <!-- Modal: Visit Detail -->
+    <div id="history-detail-modal" class="hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="y2k-card max-w-2xl w-full p-6 space-y-4 max-h-[90vh] overflow-y-auto">
+            <div class="flex justify-between items-center border-b border-pink-100 pb-3">
+                <h3 class="text-lg font-bold text-sky-700"><i class="fa-solid fa-file-medical mr-1.5"></i> รายละเอียดประวัติการรักษา</h3>
+                <button onclick="document.getElementById('history-detail-modal').classList.add('hidden')" class="text-slate-400 hover:text-rose-500"><i class="fa-solid fa-xmark text-xl"></i></button>
+            </div>
+            <div id="history-detail-content" class="space-y-3 text-sm"></div>
+            <div class="flex justify-end gap-2 pt-3 border-t border-pink-100">
+                <button onclick="printModalHistoryDetail()" class="y2k-btn-primary px-5 py-2 rounded-xl text-xs font-semibold">
+                    <i class="fa-solid fa-print mr-1"></i> พิมพ์รายละเอียด
+                </button>
+                <button onclick="document.getElementById('history-detail-modal').classList.add('hidden')" class="y2k-btn-secondary px-4 py-2 rounded-xl text-xs font-semibold">ปิด</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Template Picker -->
+    <div id="template-picker-modal" class="hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="y2k-card max-w-md w-full p-5 space-y-3">
+            <div class="flex justify-between items-center">
+                <h3 class="text-sm font-bold text-pink-600" id="tpl-picker-title">เลือก Template</h3>
+                <button onclick="document.getElementById('template-picker-modal').classList.add('hidden')" class="text-slate-400 hover:text-rose-500"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div id="tpl-picker-list" class="space-y-2 max-h-60 overflow-y-auto"></div>
+        </div>
+    </div>
 
     <!-- Supabase Config Modal -->
     <div id="supabase-modal" class="hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-4">
@@ -853,6 +998,27 @@
     </div>
 
     <script>
+        // ==========================================
+        // 0. BUDDHIST ERA (พ.ศ.) DATE HELPERS
+        // ==========================================
+        function formatThaiDateBE(dateStr) {
+            if (!dateStr) return '-';
+            const d = new Date(dateStr);
+            if (isNaN(d.getTime())) return dateStr;
+            const day = d.getDate();
+            const months = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+            const yearBE = d.getFullYear() + 543;
+            return `${day} ${months[d.getMonth()]} ${yearBE}`;
+        }
+
+        function todayISODate() {
+            const d = new Date();
+            const y = d.getFullYear();
+            const m = String(d.getMonth() + 1).padStart(2, '0');
+            const day = String(d.getDate()).padStart(2, '0');
+            return `${y}-${m}-${day}`;
+        }
+
         // ==========================================
         // 1. SUPABASE CONFIGURATION
         // ==========================================
@@ -881,14 +1047,11 @@
             supabaseUrl = document.getElementById('sb-url-input').value.trim();
             localStorage.setItem('clinic_sb_url', supabaseUrl);
             initSupabase();
-            if (supabaseClient) {
-                syncAllFromSupabase();
-            }
+            if (supabaseClient) syncAllFromSupabase();
             document.getElementById('supabase-modal').classList.add('hidden');
             showToast('บันทึกและเชื่อมต่อ Supabase เรียบร้อย', 'success');
         }
 
-        // ดึงข้อมูลทั้งหมดจาก Supabase มาซิงค์กับหน้าเว็บ
         async function syncAllFromSupabase() {
             if (!supabaseClient) return;
             try {
@@ -909,6 +1072,7 @@
                     db.visits = vRes.data.map(v => ({
                         ...v,
                         patientName: v.patient_name || v.patientName || '-',
+                        visitDate: v.visit_date || v.visitDate || todayISODate(),
                         drugs: Array.isArray(v.drugs) ? v.drugs : [],
                         services: Array.isArray(v.services) ? v.services : []
                     }));
@@ -943,7 +1107,7 @@
         }
 
         // ==========================================
-        // 3. STATE MANAGEMENT (LOCALSTORAGE + MOCK)
+        // 3. STATE MANAGEMENT (LOCALSTORAGE)
         // ==========================================
         const db = {
             users: JSON.parse(localStorage.getItem('clinic_users') || '[]'),
@@ -960,7 +1124,12 @@
                 { id: 1, name: 'ค่าตรวจแพทย์ทั่วไป', price: 100 },
                 { id: 2, name: 'ค่าทำแผลขนาดเล็ก', price: 150 },
                 { id: 3, name: 'ค่าออกใบรับรองแพทย์', price: 100 }
-            ]))
+            ])),
+            templates: JSON.parse(localStorage.getItem('clinic_templates') || JSON.stringify({
+                fields: { cc: [], pi: [], ph: [], fh: [], pe: [], dx: [] },
+                full: []
+            })),
+            standingOrders: JSON.parse(localStorage.getItem('clinic_standing_orders') || '[]')
         };
 
         function persistDB() {
@@ -970,12 +1139,16 @@
             localStorage.setItem('clinic_drugs', JSON.stringify(db.drugs));
             localStorage.setItem('clinic_supplies', JSON.stringify(db.supplies));
             localStorage.setItem('clinic_services', JSON.stringify(db.services));
+            localStorage.setItem('clinic_templates', JSON.stringify(db.templates));
+            localStorage.setItem('clinic_standing_orders', JSON.stringify(db.standingOrders));
         }
 
         let currentUser = null;
         let activePatient = null;
         let activeVisit = null;
+        let lastRegisteredPatient = null;
         let financeChartInstance = null;
+        let currentModalVisit = null;
 
         // ==========================================
         // 4. TOAST NOTIFICATION
@@ -1020,20 +1193,12 @@
             const certcode = document.getElementById('reg-certcode').value.trim();
 
             if (db.users.length === 0) {
-                if (username !== 'Yottana') {
-                    return showToast('ผู้สมัครใช้งานคนแรกต้องใช้ Username ว่า Yottana เท่านั้น', 'error');
-                }
-                if (!certcode) {
-                    return showToast('กรุณากำหนดรหัสรับรองสำหรับผู้ใช้งานคนแรก', 'error');
-                }
+                if (username !== 'Yottana') return showToast('ผู้สมัครใช้งานคนแรกต้องใช้ Username ว่า Yottana เท่านั้น', 'error');
+                if (!certcode) return showToast('กรุณากำหนดรหัสรับรองสำหรับผู้ใช้งานคนแรก', 'error');
             } else {
                 const masterCode = db.users[0].certcode;
-                if (certcode !== masterCode) {
-                    return showToast('รหัสรับรองไม่ถูกต้อง', 'error');
-                }
-                if (db.users.some(u => u.username === username)) {
-                    return showToast('Username นี้มีในระบบแล้ว', 'error');
-                }
+                if (certcode !== masterCode) return showToast('รหัสรับรองไม่ถูกต้อง', 'error');
+                if (db.users.some(u => u.username === username)) return showToast('Username นี้มีในระบบแล้ว', 'error');
             }
 
             const newUser = { username, password, fullname, role, certcode };
@@ -1041,10 +1206,7 @@
             persistDB();
             if (supabaseClient) {
                 const { error } = await supabaseClient.from('clinic_users').insert([newUser]);
-                if (error) {
-                    console.error('Supabase insert user error:', error);
-                    showToast('บันทึกในเครื่องแล้ว แต่ส่งขึ้น Supabase ไม่สำเร็จ', 'error');
-                }
+                if (error) console.error('Supabase insert user error:', error);
             }
             showToast('ลงทะเบียนสำเร็จ! กรุณาเข้าสู่ระบบ', 'success');
             switchAuthTab('login');
@@ -1072,7 +1234,7 @@
         }
 
         // ==========================================
-        // 6. NAVIGATION & CLOCK
+        // 6. NAVIGATION & CLOCK (พ.ศ.)
         // ==========================================
         function switchTab(tabId) {
             document.querySelectorAll('.tab-section').forEach(s => s.classList.add('hidden'));
@@ -1088,20 +1250,23 @@
             if (tabId === 'prescription') populateRxDropdowns();
             if (tabId === 'dispensing') populateDispensingSelect();
             if (tabId === 'history') renderHistoryTable();
+            if (tabId === 'screening') refreshTemplateDropdowns();
         }
 
         setInterval(() => {
             const now = new Date();
             const el = document.getElementById('live-clock');
-            if (el) el.textContent = now.toLocaleString('th-TH', { dateStyle: 'medium', timeStyle: 'medium' });
+            if (el) {
+                const time = now.toLocaleTimeString('th-TH');
+                el.textContent = `${formatThaiDateBE(now.toISOString())} ${time}`;
+            }
         }, 1000);
 
         // ==========================================
-        // 7. TAB 1: PATIENT REGISTRATION
+        // 7. TAB 1: PATIENT REGISTRATION & ID CARD
         // ==========================================
         function generateHN() {
-            const seq = String(db.patients.length + 1).padStart(6, '0');
-            return seq;
+            return String(db.patients.length + 1).padStart(6, '0');
         }
 
         function calculateAgeFromDob() {
@@ -1111,10 +1276,9 @@
             const today = new Date();
             let age = today.getFullYear() - birth.getFullYear();
             const m = today.getMonth() - birth.getMonth();
-            if (m < 0 || (m === 0 && today.getDate() < birth.getDate())) {
-                age--;
-            }
+            if (m < 0 || (m === 0 && today.getDate() < birth.getDate())) age--;
             document.getElementById('pt-age').value = Math.max(0, age);
+            document.getElementById('pt-dob-be').textContent = `พ.ศ.: ${formatThaiDateBE(dob)}`;
         }
 
         async function savePatient(e) {
@@ -1137,22 +1301,50 @@
                 address: `${house} หมู่ ${moo} ต.${tambon} อ.${amphoe} จ.${province}`
             };
             db.patients.unshift(pt);
+            lastRegisteredPatient = pt;
             persistDB();
             if (supabaseClient) {
                 const { error } = await supabaseClient.from('clinic_patients').insert([pt]);
-                if (error) {
-                    console.error('Supabase insert patient error:', error);
-                    showToast('บันทึกในเครื่องแล้ว แต่ส่งขึ้น Supabase ไม่สำเร็จ', 'error');
-                }
+                if (error) console.error('Supabase insert patient error:', error);
             }
+            document.getElementById('btn-print-last-card').classList.remove('hidden');
             showToast(`ลงทะเบียนสำเร็จ HN: ${hn}`, 'success');
             e.target.reset();
             document.getElementById('pt-age').value = '';
+            document.getElementById('pt-dob-be').textContent = '';
             refreshAllUI();
         }
 
+        function printPatientCard(hn) {
+            const pt = db.patients.find(p => p.hn === hn);
+            if (!pt) return;
+            const pa = document.getElementById('print-area');
+            pa.innerHTML = `
+                <div style="width: 85.6mm; height: 54mm; border: 2px solid #0284c7; border-radius: 10px; padding: 10px 14px; font-family: Kanit, sans-serif; background: linear-gradient(135deg, #e0f2fe 0%, #fce7f3 100%); box-sizing: border-box; position: relative;">
+                    <div style="border-bottom: 1.5px solid #db2777; padding-bottom: 4px; display: flex; justify-content: space-between; align-items: center;">
+                        <div>
+                            <div style="font-size: 13px; font-weight: bold; color: #0369a1;">คลินิกเวชกรรมแพทย์ยตนา-หมอเพชร</div>
+                            <div style="font-size: 9px; color: #64748b;">บัตรประจำตัวผู้ป่วย (Patient ID Card)</div>
+                        </div>
+                        <div style="font-size: 12px; font-weight: bold; background: #db2777; color: #fff; padding: 2px 6px; border-radius: 6px;">HN: ${pt.hn}</div>
+                    </div>
+                    <div style="margin-top: 8px; font-size: 12px; line-height: 1.5;">
+                        <div><strong>ชื่อ-สกุล:</strong> ${pt.title}${pt.name}</div>
+                        <div><strong>เลขบัตรปชช.:</strong> ${pt.cid}</div>
+                        <div><strong>วันเกิด:</strong> ${formatThaiDateBE(pt.dob)} (อายุ ${pt.age} ปี)</div>
+                        <div><strong>โทร:</strong> ${pt.phone}</div>
+                    </div>
+                    <div style="position: absolute; bottom: 6px; right: 12px; font-size: 9px; color: #475569;">กรุณานำบัตรนี้มาด้วยทุกครั้งที่รับบริการ</div>
+                </div>`;
+            window.print();
+        }
+
+        function printLastPatientCard() {
+            if (lastRegisteredPatient) printPatientCard(lastRegisteredPatient.hn);
+        }
+
         // ==========================================
-        // 8. TAB 2: SCREENING & VISIT NUMBER
+        // 8. TAB 2: SCREENING, HISTORY & TEMPLATES
         // ==========================================
         function generateVisitNumber() {
             const now = new Date();
@@ -1187,10 +1379,15 @@
             activeVisit = {
                 vn,
                 hn: pt.hn,
+                cid: pt.cid,
                 patientName: `${pt.title}${pt.name}`,
+                visitDate: todayISODate(),
                 status: 'screening',
                 drugs: [],
                 services: [],
+                advice: '',
+                apptDate: '',
+                apptNote: '',
                 total: 0,
                 cost: 0
             };
@@ -1216,13 +1413,102 @@
 
         function pullPastHistory() {
             if (!activePatient) return;
-            const prev = db.visits.find(v => v.hn === activePatient.hn && v.ph);
-            if (prev) {
-                document.getElementById('scr-ph').value = prev.ph;
-                showToast('ดึงประวัติ Past History ล่าสุดเรียบร้อย', 'info');
-            } else {
-                showToast('ไม่พบประวัติ Past History เดิมของผู้ป่วยรายนี้', 'info');
+            const prevPh = db.visits.find(v => v.hn === activePatient.hn && v.ph);
+            const prevFh = db.visits.find(v => v.hn === activePatient.hn && v.fh);
+            let found = false;
+            if (prevPh) {
+                document.getElementById('scr-ph').value = prevPh.ph;
+                found = true;
             }
+            if (prevFh) {
+                document.getElementById('scr-fh').value = prevFh.fh;
+                found = true;
+            }
+            if (found) {
+                showToast('ดึง Past History และ Family History ล่าสุดเรียบร้อย', 'info');
+            } else {
+                showToast('ไม่พบประวัติ Past/Family History เดิมของผู้ป่วยรายนี้', 'info');
+            }
+        }
+
+        // Template System
+        function refreshTemplateDropdowns() {
+            const sel = document.getElementById('tpl-all-select');
+            if (!sel) return;
+            sel.innerHTML = '<option value="">-- เรียกใช้ Template ทั้งหมด --</option>' +
+                db.templates.full.map((t, idx) => `<option value="${idx}">${t.name}</option>`).join('');
+        }
+
+        function saveFieldTemplate(field) {
+            const val = document.getElementById(`scr-${field}`).value.trim();
+            if (!val) return showToast('กรุณากรอกข้อความก่อนบันทึกเป็น Template', 'error');
+            const label = window.prompt(`ตั้งชื่อ Template สำหรับหัวข้อ ${field.toUpperCase()}:`);
+            if (!label) return;
+            if (!db.templates.fields[field]) db.templates.fields[field] = [];
+            db.templates.fields[field].push({ name: label.trim(), text: val });
+            persistDB();
+            showToast(`บันทึก Template "${label}" เรียบร้อย`, 'success');
+        }
+
+        function openFieldTemplatePicker(field) {
+            const list = db.templates.fields[field] || [];
+            document.getElementById('tpl-picker-title').textContent = `เลือก Template (${field.toUpperCase()})`;
+            const box = document.getElementById('tpl-picker-list');
+            box.innerHTML = list.map((t, idx) => `
+                <div class="flex items-center justify-between bg-white p-2.5 rounded-xl border border-pink-100 text-xs">
+                    <div class="cursor-pointer flex-1" onclick="applyFieldTemplate('${field}', ${idx})">
+                        <strong class="text-sky-700">${t.name}</strong>
+                        <p class="text-slate-500 truncate max-w-[240px]">${t.text}</p>
+                    </div>
+                    <button onclick="deleteFieldTemplate('${field}', ${idx})" class="text-rose-500 hover:text-rose-700 px-2"><i class="fa-solid fa-trash"></i></button>
+                </div>
+            `).join('') || '<p class="text-xs text-slate-400 text-center py-4">ยังไม่มี Template ในหัวข้อนี้</p>';
+            document.getElementById('template-picker-modal').classList.remove('hidden');
+        }
+
+        function applyFieldTemplate(field, idx) {
+            const item = (db.templates.fields[field] || [])[idx];
+            if (item) {
+                document.getElementById(`scr-${field}`).value = item.text;
+                document.getElementById('template-picker-modal').classList.add('hidden');
+                showToast(`เรียกใช้ Template "${item.name}" แล้ว`, 'info');
+            }
+        }
+
+        function deleteFieldTemplate(field, idx) {
+            db.templates.fields[field].splice(idx, 1);
+            persistDB();
+            openFieldTemplatePicker(field);
+        }
+
+        function saveFullTemplate() {
+            const name = window.prompt('ตั้งชื่อ Template ทั้งหมด (CC, PI, PH, FH, PE, Dx):');
+            if (!name) return;
+            db.templates.full.push({
+                name: name.trim(),
+                cc: document.getElementById('scr-cc').value,
+                pi: document.getElementById('scr-pi').value,
+                ph: document.getElementById('scr-ph').value,
+                fh: document.getElementById('scr-fh').value,
+                pe: document.getElementById('scr-pe').value,
+                dx: document.getElementById('scr-dx').value
+            });
+            persistDB();
+            refreshTemplateDropdowns();
+            showToast(`บันทึก Template ทั้งหมด "${name}" เรียบร้อย`, 'success');
+        }
+
+        function applyFullTemplate(idx) {
+            if (idx === '') return;
+            const tpl = db.templates.full[Number(idx)];
+            if (!tpl) return;
+            document.getElementById('scr-cc').value = tpl.cc || '';
+            document.getElementById('scr-pi').value = tpl.pi || '';
+            document.getElementById('scr-ph').value = tpl.ph || '';
+            document.getElementById('scr-fh').value = tpl.fh || '';
+            document.getElementById('scr-pe').value = tpl.pe || '';
+            document.getElementById('scr-dx').value = tpl.dx || '';
+            showToast(`เรียกใช้ Template "${tpl.name}" แล้ว`, 'info');
         }
 
         async function saveScreening(e) {
@@ -1250,6 +1536,7 @@
                     vn: activeVisit.vn,
                     hn: activeVisit.hn,
                     patient_name: activeVisit.patientName,
+                    visit_date: activeVisit.visitDate,
                     status: activeVisit.status,
                     weight: activeVisit.weight,
                     height: activeVisit.height,
@@ -1270,8 +1557,7 @@
                     total: activeVisit.total,
                     cost: activeVisit.cost
                 };
-                const { error } = await supabaseClient.from('clinic_visits').upsert([payload]);
-                if (error) console.error('Supabase upsert visit error:', error);
+                await supabaseClient.from('clinic_visits').upsert([payload]);
             }
             showToast(`บันทึกคัดกรอง VN: ${activeVisit.vn} และส่งไปห้องสั่งยาแล้ว`, 'success');
             switchTab('prescription');
@@ -1280,21 +1566,45 @@
         }
 
         // ==========================================
-        // 9. TAB 3: PRESCRIPTION, RECEIPT & CERTS
+        // 9. TAB 3: PRESCRIPTION, STANDING ORDER, RECEIPT & CERTS
         // ==========================================
         function populateRxDropdowns() {
+            const q = (document.getElementById('rx-visit-search')?.value || '').trim().toLowerCase();
+            const openVisits = db.visits.filter(v => v.status !== 'completed');
+            const filtered = openVisits.filter(v => {
+                if (!q) return true;
+                const pt = db.patients.find(p => p.hn === v.hn);
+                const cid = v.cid || (pt ? pt.cid : '');
+                return (v.vn && v.vn.toLowerCase().includes(q)) ||
+                       (v.hn && v.hn.toLowerCase().includes(q)) ||
+                       (v.patientName && v.patientName.toLowerCase().includes(q)) ||
+                       (cid && cid.includes(q));
+            });
+
             const vs = document.getElementById('rx-visit-select');
-            vs.innerHTML = '<option value="">-- เลือก Visit --</option>' + db.visits.map(v => `<option value="${v.vn}">${v.vn} - ${v.patientName} (${v.dx || ''})</option>`).join('');
-            const ds = document.getElementById('rx-drug-select');
-            ds.innerHTML = db.drugs.map(d => `<option value="${d.id}">${d.generic} (${d.thai}) - คงเหลือ ${d.qty}</option>`).join('');
-            onSelectRxDrug();
+            const currentVal = vs.value;
+            vs.innerHTML = '<option value="">-- เลือก Visit ที่เปิดอยู่ --</option>' +
+                filtered.map(v => `<option value="${v.vn}">${v.vn} - ${v.patientName} (${v.dx || ''})</option>`).join('');
+            if (currentVal && filtered.some(v => v.vn === currentVal)) vs.value = currentVal;
+
+            const dl = document.getElementById('rx-drug-datalist');
+            dl.innerHTML = db.drugs.map(d => `<option value="${d.generic} (${d.thai})">คงเหลือ ${d.qty}</option>`).join('');
+
             const ss = document.getElementById('rx-service-select');
             ss.innerHTML = db.services.map(s => `<option value="${s.id}">${s.name} (${s.price} บาท)</option>`).join('');
+
+            const so = document.getElementById('standing-order-select');
+            so.innerHTML = '<option value="">-- เรียกใช้ Standing Order --</option>' +
+                db.standingOrders.map((s, idx) => `<option value="${idx}">${s.name}</option>`).join('');
         }
 
-        function onSelectRxDrug() {
-            const id = Number(document.getElementById('rx-drug-select').value);
-            const drug = db.drugs.find(d => d.id === id);
+        function onSearchRxDrug() {
+            const val = document.getElementById('rx-drug-search').value.trim().toLowerCase();
+            const drug = db.drugs.find(d =>
+                `${d.generic} (${d.thai})`.toLowerCase() === val ||
+                d.generic.toLowerCase() === val ||
+                d.thai.toLowerCase() === val
+            );
             if (drug) {
                 document.getElementById('rx-drug-price').value = drug.price;
                 document.getElementById('rx-drug-usage').value = drug.usage;
@@ -1305,30 +1615,105 @@
             const vn = document.getElementById('rx-visit-select').value;
             activeVisit = db.visits.find(v => v.vn === vn) || null;
             document.getElementById('rx-dx-text').textContent = activeVisit ? (activeVisit.dx || '-') : '-';
+            document.getElementById('rx-advice').value = activeVisit ? (activeVisit.advice || '') : '';
+            document.getElementById('rx-appt-date').value = activeVisit ? (activeVisit.apptDate || '') : '';
+            document.getElementById('rx-appt-note').value = activeVisit ? (activeVisit.apptNote || '') : '';
+            updateApptBeLabel();
             renderRxItems();
+        }
+
+        function updateApptBeLabel() {
+            const d = document.getElementById('rx-appt-date').value;
+            document.getElementById('rx-appt-date-be').textContent = d ? `พ.ศ.: ${formatThaiDateBE(d)}` : '';
         }
 
         function addDrugToRx() {
             if (!activeVisit) return showToast('กรุณาเลือก Visit ก่อน', 'error');
-            const id = Number(document.getElementById('rx-drug-select').value);
-            const drug = db.drugs.find(d => d.id === id);
-            if (!drug) return;
-            const qty = Number(document.getElementById('rx-drug-qty').value);
-            const price = Number(document.getElementById('rx-drug-price').value);
-            const usage = document.getElementById('rx-drug-usage').value;
+            const q = document.getElementById('rx-drug-search').value.trim().toLowerCase();
+            const drug = db.drugs.find(d =>
+                `${d.generic} (${d.thai})`.toLowerCase() === q ||
+                d.generic.toLowerCase() === q ||
+                d.thai.toLowerCase() === q ||
+                d.generic.toLowerCase().includes(q) ||
+                d.thai.toLowerCase().includes(q)
+            );
+            if (!drug) return showToast('กรุณาเลือกยาจากรายการที่มีอยู่ในคลัง', 'error');
+            const qty = Number(document.getElementById('rx-drug-qty').value) || 1;
+            const price = Number(document.getElementById('rx-drug-price').value) || drug.price;
+            const usage = document.getElementById('rx-drug-usage').value || drug.usage;
             activeVisit.drugs.push({ id: drug.id, generic: drug.generic, thai: drug.thai, warn: drug.warn, qty, price, cost: drug.cost, usage });
             recalcVisitTotal();
             renderRxItems();
+            document.getElementById('rx-drug-search').value = '';
         }
 
         function addServiceToRx() {
             if (!activeVisit) return showToast('กรุณาเลือก Visit ก่อน', 'error');
             const id = Number(document.getElementById('rx-service-select').value);
+            const category = document.getElementById('rx-service-category').value;
             const srv = db.services.find(s => s.id === id);
             if (!srv) return;
-            activeVisit.services.push({ name: srv.name, price: srv.price });
+            activeVisit.services.push({ name: srv.name, price: srv.price, category });
             recalcVisitTotal();
             renderRxItems();
+        }
+
+        function editRxDrug(idx) {
+            const d = activeVisit.drugs[idx];
+            if (!d) return;
+            const newQty = Number(window.prompt(`แก้ไขจำนวน ${d.generic}:`, d.qty));
+            if (!newQty || newQty <= 0) return;
+            const newPrice = Number(window.prompt(`แก้ไขราคาต่อหน่วย (บาท):`, d.price));
+            if (isNaN(newPrice) || newPrice < 0) return;
+            d.qty = newQty;
+            d.price = newPrice;
+            recalcVisitTotal();
+            renderRxItems();
+        }
+
+        function removeRxDrug(idx) {
+            activeVisit.drugs.splice(idx, 1);
+            recalcVisitTotal();
+            renderRxItems();
+        }
+
+        function editRxService(idx) {
+            const s = activeVisit.services[idx];
+            if (!s) return;
+            const newPrice = Number(window.prompt(`แก้ไขราคา "${s.name}" (บาท):`, s.price));
+            if (isNaN(newPrice) || newPrice < 0) return;
+            s.price = newPrice;
+            recalcVisitTotal();
+            renderRxItems();
+        }
+
+        function removeRxService(idx) {
+            activeVisit.services.splice(idx, 1);
+            recalcVisitTotal();
+            renderRxItems();
+        }
+
+        function saveStandingOrder() {
+            if (!activeVisit || activeVisit.drugs.length === 0) return showToast('ไม่มีรายการยาให้บันทึกเป็น Standing Order', 'error');
+            const name = window.prompt('ตั้งชื่อชุดยา (Standing Order):');
+            if (!name) return;
+            db.standingOrders.push({
+                name: name.trim(),
+                drugs: JSON.parse(JSON.stringify(activeVisit.drugs))
+            });
+            persistDB();
+            populateRxDropdowns();
+            showToast(`บันทึก Standing Order "${name}" เรียบร้อย`, 'success');
+        }
+
+        function applyStandingOrder(idx) {
+            if (idx === '' || !activeVisit) return;
+            const order = db.standingOrders[Number(idx)];
+            if (!order) return;
+            order.drugs.forEach(d => activeVisit.drugs.push({ ...d }));
+            recalcVisitTotal();
+            renderRxItems();
+            showToast(`เพิ่มชุดยา "${order.name}" เรียบร้อย`, 'info');
         }
 
         function recalcVisitTotal() {
@@ -1347,16 +1732,25 @@
                 totalEl.textContent = '0.00 บาท';
                 return;
             }
+            const catLabels = { service: 'ค่าบริการ', procedure: 'ค่าหัตถการ', supply: 'ค่าเวชภัณฑ์' };
             const drugRows = activeVisit.drugs.map((d, i) => `
-                <div class="flex justify-between items-center bg-white/70 p-2 rounded-xl border border-white text-xs">
-                    <div><strong>${d.generic}</strong> x${d.qty}<div class="text-slate-500">${d.usage}</div></div>
-                    <div class="font-bold text-pink-600">${(d.qty * d.price).toFixed(2)} บ.</div>
+                <div class="flex justify-between items-center bg-white/80 p-2 rounded-xl border border-white text-xs gap-2">
+                    <div class="flex-1"><strong>${d.generic}</strong> x${d.qty}<div class="text-slate-500">${d.usage}</div></div>
+                    <div class="font-bold text-pink-600 whitespace-nowrap">${(d.qty * d.price).toFixed(2)} บ.</div>
+                    <div class="flex gap-1">
+                        <button onclick="editRxDrug(${i})" class="text-sky-600 hover:text-sky-800 px-1" title="แก้ไข"><i class="fa-solid fa-pen"></i></button>
+                        <button onclick="removeRxDrug(${i})" class="text-rose-500 hover:text-rose-700 px-1" title="ลบ"><i class="fa-solid fa-trash"></i></button>
+                    </div>
                 </div>
             `).join('');
-            const srvRows = activeVisit.services.map(s => `
-                <div class="flex justify-between items-center bg-sky-50/70 p-2 rounded-xl border border-sky-100 text-xs">
-                    <div><strong>${s.name}</strong></div>
-                    <div class="font-bold text-sky-700">${s.price.toFixed(2)} บ.</div>
+            const srvRows = activeVisit.services.map((s, i) => `
+                <div class="flex justify-between items-center bg-sky-50/80 p-2 rounded-xl border border-sky-100 text-xs gap-2">
+                    <div class="flex-1"><strong>${s.name}</strong> <span class="text-[10px] text-sky-600">(${catLabels[s.category] || 'ค่าบริการ'})</span></div>
+                    <div class="font-bold text-sky-700 whitespace-nowrap">${s.price.toFixed(2)} บ.</div>
+                    <div class="flex gap-1">
+                        <button onclick="editRxService(${i})" class="text-sky-600 hover:text-sky-800 px-1" title="แก้ไข"><i class="fa-solid fa-pen"></i></button>
+                        <button onclick="removeRxService(${i})" class="text-rose-500 hover:text-rose-700 px-1" title="ลบ"><i class="fa-solid fa-trash"></i></button>
+                    </div>
                 </div>
             `).join('');
             box.innerHTML = drugRows + srvRows || '<p class="text-xs text-slate-400">ยังไม่มีรายการยาหรือบริการ</p>';
@@ -1365,38 +1759,91 @@
 
         async function sendToDispensing() {
             if (!activeVisit) return;
+            activeVisit.advice = document.getElementById('rx-advice').value;
+            activeVisit.apptDate = document.getElementById('rx-appt-date').value;
+            activeVisit.apptNote = document.getElementById('rx-appt-note').value;
             activeVisit.status = 'dispensing';
             persistDB();
             if (supabaseClient) {
-                const { error } = await supabaseClient.from('clinic_visits')
-                    .update({
-                        status: 'dispensing',
-                        drugs: activeVisit.drugs,
-                        services: activeVisit.services,
-                        total: activeVisit.total,
-                        cost: activeVisit.cost
-                    })
-                    .eq('vn', activeVisit.vn);
-                if (error) console.error('Supabase update visit error:', error);
+                await supabaseClient.from('clinic_visits').update({
+                    status: 'dispensing',
+                    drugs: activeVisit.drugs,
+                    services: activeVisit.services,
+                    total: activeVisit.total,
+                    cost: activeVisit.cost
+                }).eq('vn', activeVisit.vn);
             }
             showToast('ส่งผู้ป่วยไปยังห้องจ่ายยาเรียบร้อย', 'success');
             switchTab('dispensing');
         }
 
-        function printReceiptA5() {
+        function printVisitHistorySummary() {
             if (!activeVisit) return showToast('กรุณาเลือก Visit ก่อน', 'error');
+            printVisitRecord(activeVisit);
+        }
+
+        function printAppointmentCard() {
+            if (!activeVisit) return showToast('กรุณาเลือก Visit ก่อน', 'error');
+            const apptDate = document.getElementById('rx-appt-date').value || activeVisit.apptDate;
+            const apptNote = document.getElementById('rx-appt-note').value || activeVisit.apptNote || '-';
+            if (!apptDate) return showToast('กรุณาระบุวันนัดครั้งถัดไปก่อนพิมพ์บัตรนัด', 'error');
             const pa = document.getElementById('print-area');
             pa.innerHTML = `
-                <div style="max-width: 148mm; margin: auto; border: 1px solid #333; padding: 16px; font-family: Kanit, sans-serif;">
-                    <h2 style="text-align:center; margin:0;">ใบเสร็จรับเงิน / คลินิกเวชกรรมแพทย์ยตนา-หมอเพชร</h2>
-                    <p style="text-align:center; font-size:12px;">VN: ${activeVisit.vn} | HN: ${activeVisit.hn} | ผู้ป่วย: ${activeVisit.patientName}</p>
+                <div style="width: 105mm; border: 2px solid #059669; border-radius: 12px; padding: 16px; font-family: Kanit, sans-serif; margin: auto;">
+                    <h2 style="text-align:center; color:#059669; margin:0;">บัตรนัดหมายผู้ป่วย</h2>
+                    <p style="text-align:center; font-size:12px; margin:2px 0 10px 0;">คลินิกเวชกรรมแพทย์ยตนา - หมอเพชร</p>
                     <hr/>
-                    <table style="width:100%; font-size:13px; border-collapse:collapse;">
-                        ${activeVisit.drugs.map(d => `<tr><td>${d.generic} x${d.qty}</td><td style="text-align:right;">${(d.qty*d.price).toFixed(2)}</td></tr>`).join('')}
-                        ${activeVisit.services.map(s => `<tr><td>${s.name}</td><td style="text-align:right;">${s.price.toFixed(2)}</td></tr>`).join('')}
+                    <p style="font-size:13px;"><strong>ชื่อผู้ป่วย:</strong> ${activeVisit.patientName} (HN: ${activeVisit.hn})</p>
+                    <p style="font-size:13px;"><strong>VN:</strong> ${activeVisit.vn} | <strong>วันที่ตรวจ:</strong> ${formatThaiDateBE(activeVisit.visitDate)}</p>
+                    <div style="background:#ecfdf5; border:1px solid #10b981; padding:10px; border-radius:8px; margin:10px 0;">
+                        <div style="font-size:15px; font-weight:bold; color:#047857;">นัดวันที่: ${formatThaiDateBE(apptDate)}</div>
+                        <div style="font-size:13px; margin-top:4px;"><strong>เหตุผลการนัด:</strong> ${apptNote}</div>
+                    </div>
+                    <p style="font-size:11px; color:#64748b; text-align:center;">กรุณานำบัตรนัดนี้มาด้วยทุกครั้ง หากไม่สะดวกกรุณาติดต่อเลื่อนนัด</p>
+                </div>`;
+            window.print();
+        }
+
+        function printReceiptA5() {
+            if (!activeVisit) return showToast('กรุณาเลือก Visit ก่อน', 'error');
+            const sumDrug = activeVisit.drugs.reduce((a, b) => a + b.qty * b.price, 0);
+            const sumService = activeVisit.services.filter(s => !s.category || s.category === 'service').reduce((a, b) => a + b.price, 0);
+            const sumProc = activeVisit.services.filter(s => s.category === 'procedure').reduce((a, b) => a + b.price, 0);
+            const sumSupply = activeVisit.services.filter(s => s.category === 'supply').reduce((a, b) => a + b.price, 0);
+
+            const pa = document.getElementById('print-area');
+            pa.innerHTML = `
+                <div style="max-width: 148mm; margin: auto; border: 2px solid #0284c7; border-radius: 10px; padding: 20px; font-family: Kanit, sans-serif;">
+                    <div style="text-align:center; border-bottom: 2px solid #0284c7; padding-bottom: 10px;">
+                        <h2 style="margin:0; color:#0369a1;">ใบเสร็จรับเงิน (RECEIPT)</h2>
+                        <p style="margin:2px 0; font-size:14px; font-weight:bold;">คลินิกเวชกรรมแพทย์ยตนา - หมอเพชร</p>
+                        <p style="margin:0; font-size:12px;">วันที่: ${formatThaiDateBE(activeVisit.visitDate || todayISODate())} | VN: ${activeVisit.vn} | HN: ${activeVisit.hn}</p>
+                    </div>
+                    <p style="font-size:13px; margin:10px 0;"><strong>ได้รับเงินจาก:</strong> ${activeVisit.patientName}</p>
+                    <table style="width:100%; font-size:13px; border-collapse:collapse; margin-top:8px;">
+                        <thead>
+                            <tr style="background:#e0f2fe; border-bottom:1px solid #0284c7;">
+                                <th style="text-align:left; padding:6px;">รายการค่ารักษาพยาบาล</th>
+                                <th style="text-align:right; padding:6px;">จำนวนเงิน (บาท)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr style="border-bottom:1px dashed #cbd5e1;"><td style="padding:6px;">1. ค่ายา</td><td style="text-align:right; padding:6px;">${sumDrug.toFixed(2)}</td></tr>
+                            <tr style="border-bottom:1px dashed #cbd5e1;"><td style="padding:6px;">2. ค่าบริการ</td><td style="text-align:right; padding:6px;">${sumService.toFixed(2)}</td></tr>
+                            <tr style="border-bottom:1px dashed #cbd5e1;"><td style="padding:6px;">3. ค่าหัตถการ</td><td style="text-align:right; padding:6px;">${sumProc.toFixed(2)}</td></tr>
+                            <tr style="border-bottom:1px dashed #cbd5e1;"><td style="padding:6px;">4. ค่าเวชภัณฑ์</td><td style="text-align:right; padding:6px;">${sumSupply.toFixed(2)}</td></tr>
+                        </tbody>
+                        <tfoot>
+                            <tr style="background:#fce7f3; font-weight:bold; font-size:15px;">
+                                <td style="padding:8px;">รวมทั้งสิ้น</td>
+                                <td style="text-align:right; padding:8px; color:#be185d;">${activeVisit.total.toFixed(2)} บาท</td>
+                            </tr>
+                        </tfoot>
                     </table>
-                    <hr/>
-                    <h3 style="text-align:right;">รวมทั้งสิ้น: ${activeVisit.total.toFixed(2)} บาท</h3>
+                    <div style="margin-top:32px; display:flex; justify-content:space-between; font-size:12px;">
+                        <div>ผู้จ่ายเงิน...........................................</div>
+                        <div>ผู้รับเงิน...........................................</div>
+                    </div>
                 </div>`;
             window.print();
         }
@@ -1404,18 +1851,26 @@
         function printMedCertA4(type) {
             if (!activeVisit) return showToast('กรุณาเลือก Visit ก่อน', 'error');
             const title = type === 'driving' ? 'ใบรับรองแพทย์สำหรับการขอรับใบอนุญาตขับรถ (ตามแบบแพทยสภา)' : 'ใบรับรองแพทย์ (Medical Certificate)';
+            const pt = db.patients.find(p => p.hn === activeVisit.hn);
             const pa = document.getElementById('print-area');
             pa.innerHTML = `
-                <div style="max-width: 210mm; margin: auto; padding: 30px; font-family: Kanit, sans-serif;">
-                    <h2 style="text-align:center;">${title}</h2>
-                    <h3 style="text-align:center;">คลินิกเวชกรรมแพทย์ยตนา - หมอเพชร</h3>
-                    <p style="margin-top:20px;">ข้าพเจ้า แพทย์ผู้ตรวจ ขอรับรองว่า <strong>${activeVisit.patientName}</strong> (HN: ${activeVisit.hn})</p>
-                    <p>ได้รับการตรวจร่างกายเมื่อวันที่ ${new Date().toLocaleDateString('th-TH')}</p>
-                    <p>ผลการวินิจฉัย / ความเห็นแพทย์: <strong>${activeVisit.dx || '-'}</strong></p>
-                    ${type === 'driving' ? '<p>สรุป: เป็นผู้มีสุขภาพร่างกายสมบูรณ์แข็งแรง ไม่มีโรคต้องห้ามสำหรับการขับรถตามกฎหมาย</p>' : ''}
-                    <div style="margin-top:60px; text-align:right;">
+                <div style="max-width: 210mm; margin: auto; padding: 36px; border: 1.5px solid #334155; font-family: Kanit, sans-serif; line-height: 1.8;">
+                    <div style="text-align:center; border-bottom: 2px solid #0284c7; padding-bottom: 12px; margin-bottom: 20px;">
+                        <h2 style="margin:0; font-size:20px; color:#0369a1;">${title}</h2>
+                        <h3 style="margin:4px 0 0 0; font-size:16px; color:#be185d;">คลินิกเวชกรรมแพทย์ยตนา - หมอเพชร</h3>
+                    </div>
+                    <p style="text-align:right; font-size:13px;">วันที่ ${formatThaiDateBE(activeVisit.visitDate || todayISODate())}</p>
+                    <p>ข้าพเจ้า <strong>${currentUser ? currentUser.fullname : 'แพทย์ผู้ตรวจ'}</strong> ตำแหน่งแพทย์ประจำคลินิกเวชกรรมแพทย์ยตนา-หมอเพชร</p>
+                    <p>ขอรับรองว่า <strong>${activeVisit.patientName}</strong> (HN: ${activeVisit.hn}${pt ? ` | เลขบัตรประชาชน: ${pt.cid}` : ''})</p>
+                    <p>ได้มารับการตรวจร่างกาย ณ คลินิกเมื่อวันที่ <strong>${formatThaiDateBE(activeVisit.visitDate || todayISODate())}</strong></p>
+                    <div style="border: 1px solid #cbd5e1; background:#f8fafc; padding:12px 16px; border-radius:8px; margin:16px 0;">
+                        <p style="margin:0;"><strong>ผลการวินิจฉัย / ความเห็นแพทย์:</strong> ${activeVisit.dx || '-'}</p>
+                        ${activeVisit.bt || activeVisit.bp ? `<p style="margin:4px 0 0 0; font-size:13px;"><strong>สัญญาณชีพ:</strong> BT ${activeVisit.bt || '-'} °C | BP ${activeVisit.bp || '-'} mmHg | PR ${activeVisit.pr || '-'} bpm | SpO2 ${activeVisit.spo2 || '-'}%</p>` : ''}
+                        ${type === 'driving' ? '<p style="margin:8px 0 0 0;"><strong>สรุปความเห็น:</strong> เป็นผู้มีสุขภาพร่างกายสมบูรณ์แข็งแรง ไม่มีโรคต้องห้ามสำหรับการขับรถตามกฎหมาย</p>' : ''}
+                    </div>
+                    <div style="margin-top:64px; text-align:right;">
                         <p>ลงชื่อ......................................................แพทย์ผู้ตรวจ</p>
-                        <p>(......................................................)</p>
+                        <p>( ${currentUser ? currentUser.fullname : '......................................................'} )</p>
                     </div>
                 </div>`;
             window.print();
@@ -1457,7 +1912,7 @@
             const pa = document.getElementById('print-area');
             pa.innerHTML = `
                 <div style="width: 90mm; border: 2px solid #000; padding: 12px; font-family: Kanit, sans-serif;">
-                    <div style="font-size:16px; font-weight:bold; border-bottom:1px solid #000; padding-bottom:4px;">คลินิกแพทย์ยตนา-หมอเพชร</div>
+                    <div style="font-size:16px; font-weight:bold; border-bottom:1px solid #000; padding-bottom:4px;">คลินิกแพทย์ยตนา-หมอเพชร (${formatThaiDateBE(v.visitDate || todayISODate())})</div>
                     <div style="font-size:14px; margin-top:4px;"><strong>ผู้ป่วย:</strong> ${v.patientName} (HN: ${v.hn})</div>
                     <div style="font-size:18px; font-weight:bold; margin-top:6px;">${d.generic}</div>
                     <div style="font-size:15px;">${d.thai} จำนวน <strong>${d.qty}</strong></div>
@@ -1471,21 +1926,16 @@
             const vn = document.getElementById('disp-visit-select').value;
             const v = db.visits.find(x => x.vn === vn);
             if (!v) return;
-            // Deduct stock (FEFO simplified)
             for (const item of v.drugs) {
                 const stock = db.drugs.find(d => d.id === item.id);
                 if (stock) {
                     stock.qty = Math.max(0, stock.qty - item.qty);
-                    if (supabaseClient) {
-                        await supabaseClient.from('clinic_drugs').update({ qty: stock.qty }).eq('id', stock.id);
-                    }
+                    if (supabaseClient) await supabaseClient.from('clinic_drugs').update({ qty: stock.qty }).eq('id', stock.id);
                 }
             }
             v.status = 'completed';
             persistDB();
-            if (supabaseClient) {
-                await supabaseClient.from('clinic_visits').update({ status: 'completed' }).eq('vn', v.vn);
-            }
+            if (supabaseClient) await supabaseClient.from('clinic_visits').update({ status: 'completed' }).eq('vn', v.vn);
             showToast(`จ่ายยาและปิดการรักษา Visit ${vn} เรียบร้อย`, 'success');
             populateDispensingSelect();
             refreshAllUI();
@@ -1494,13 +1944,13 @@
         // ==========================================
         // 11. TAB 5: INVENTORY MANAGEMENT
         // ==========================================
-        function switchInvTab(name) {
+        function switchInvTab(name, btnEl) {
             document.querySelectorAll('.inv-panel').forEach(p => p.classList.add('hidden'));
             document.getElementById(`inv-${name}`).classList.remove('hidden');
             document.querySelectorAll('.inv-tab-btn').forEach(b => {
                 b.className = 'inv-tab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-white/60 text-slate-600';
             });
-            event.target.className = 'inv-tab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-white text-pink-600 shadow';
+            if (btnEl) btnEl.className = 'inv-tab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-white text-pink-600 shadow';
         }
 
         async function addDrugInventory(e) {
@@ -1563,11 +2013,39 @@
         }
 
         // ==========================================
-        // 12. TAB 6: FINANCE ANALYTICS
+        // 12. TAB 6: FINANCE ANALYTICS & FILTERS
         // ==========================================
+        function onFinanceModeChange() {
+            const mode = document.getElementById('fin-mode').value;
+            const dateEl = document.getElementById('fin-date');
+            const monthEl = document.getElementById('fin-month');
+            dateEl.classList.toggle('hidden', mode !== 'daily');
+            monthEl.classList.toggle('hidden', mode !== 'monthly');
+            if (mode === 'daily' && !dateEl.value) dateEl.value = todayISODate();
+            if (mode === 'monthly' && !monthEl.value) monthEl.value = todayISODate().slice(0, 7);
+            renderFinanceChart();
+        }
+
         function renderFinanceChart() {
-            const rev = db.visits.reduce((a, b) => a + (b.total || 0), 0);
-            const cost = db.visits.reduce((a, b) => a + (b.cost || 0), 0);
+            const mode = document.getElementById('fin-mode').value;
+            const dateVal = document.getElementById('fin-date').value;
+            const monthVal = document.getElementById('fin-month').value;
+
+            let filtered = db.visits;
+            let title = 'กราฟเปรียบเทียบรายรับ ต้นทุน และกำไร (ทั้งหมด)';
+
+            if (mode === 'daily' && dateVal) {
+                filtered = db.visits.filter(v => (v.visitDate || '').startsWith(dateVal));
+                title = `สรุปรายวัน: ${formatThaiDateBE(dateVal)}`;
+            } else if (mode === 'monthly' && monthVal) {
+                filtered = db.visits.filter(v => (v.visitDate || '').startsWith(monthVal));
+                const [y, m] = monthVal.split('-');
+                title = `สรุปรายเดือน: ${m}/${Number(y) + 543}`;
+            }
+
+            document.getElementById('fin-chart-title').textContent = title;
+            const rev = filtered.reduce((a, b) => a + (b.total || 0), 0);
+            const cost = filtered.reduce((a, b) => a + (b.cost || 0), 0);
             const profit = rev - cost;
             const tax = profit > 0 ? profit * 0.07 : 0;
 
@@ -1594,27 +2072,118 @@
         }
 
         // ==========================================
-        // 13. TAB 7: HISTORY & REFRESH
+        // 13. TAB 7: HISTORY DETAIL & PRINT
         // ==========================================
         function renderHistoryTable() {
             const q = document.getElementById('hist-search').value.trim().toLowerCase();
-            const list = db.visits.filter(v => !q || (v.vn && v.vn.toLowerCase().includes(q)) || (v.hn && v.hn.includes(q)) || (v.patientName && v.patientName.toLowerCase().includes(q)));
+            const list = db.visits.filter(v => {
+                if (!q) return true;
+                const pt = db.patients.find(p => p.hn === v.hn);
+                const cid = v.cid || (pt ? pt.cid : '');
+                return (v.vn && v.vn.toLowerCase().includes(q)) ||
+                       (v.hn && v.hn.toLowerCase().includes(q)) ||
+                       (v.patientName && v.patientName.toLowerCase().includes(q)) ||
+                       (cid && cid.includes(q));
+            });
             document.getElementById('history-table-body').innerHTML = list.map(v => `
                 <tr class="hover:bg-white/60">
                     <td class="p-2.5 font-bold text-sky-700">${v.vn}</td>
+                    <td class="p-2.5 text-xs">${formatThaiDateBE(v.visitDate)}</td>
                     <td class="p-2.5">${v.hn} - ${v.patientName}</td>
                     <td class="p-2.5">${v.dx || '-'}</td>
                     <td class="p-2.5 font-semibold">${(v.total || 0).toFixed(2)} บ.</td>
                     <td class="p-2.5"><span class="px-2 py-0.5 rounded-full text-xs font-bold ${v.status==='completed'?'bg-emerald-100 text-emerald-700':'bg-amber-100 text-amber-700'}">${v.status}</span></td>
+                    <td class="p-2.5">
+                        <button onclick="viewHistoryDetail('${v.vn}')" class="px-2.5 py-1 bg-sky-100 hover:bg-sky-200 text-sky-700 rounded-lg text-xs font-semibold">
+                            <i class="fa-solid fa-eye mr-1"></i> ดูรายละเอียด
+                        </button>
+                    </td>
                 </tr>
             `).join('');
+        }
+
+        function viewHistoryDetail(vn) {
+            const v = db.visits.find(x => x.vn === vn);
+            if (!v) return;
+            currentModalVisit = v;
+            const c = document.getElementById('history-detail-content');
+            c.innerHTML = `
+                <div class="grid grid-cols-2 gap-2 bg-sky-50/70 p-3 rounded-xl">
+                    <div><strong>VN:</strong> ${v.vn}</div>
+                    <div><strong>วันที่:</strong> ${formatThaiDateBE(v.visitDate)}</div>
+                    <div><strong>HN:</strong> ${v.hn}</div>
+                    <div><strong>ชื่อผู้ป่วย:</strong> ${v.patientName}</div>
+                </div>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs bg-white/80 p-3 rounded-xl">
+                    <div><strong>BT:</strong> ${v.bt || '-'} °C</div>
+                    <div><strong>BP:</strong> ${v.bp || '-'}</div>
+                    <div><strong>PR:</strong> ${v.pr || '-'} bpm</div>
+                    <div><strong>SpO2:</strong> ${v.spo2 || '-'}%</div>
+                </div>
+                <div class="space-y-1">
+                    <p><strong>CC:</strong> ${v.cc || '-'}</p>
+                    <p><strong>PI:</strong> ${v.pi || '-'}</p>
+                    <p><strong>PH:</strong> ${v.ph || '-'}</p>
+                    <p><strong>FH:</strong> ${v.fh || '-'}</p>
+                    <p><strong>PE:</strong> ${v.pe || '-'}</p>
+                    <p class="text-pink-700 font-semibold"><strong>Dx:</strong> ${v.dx || '-'}</p>
+                </div>
+                <div class="border-t pt-2">
+                    <strong>รายการยา:</strong>
+                    <ul class="list-disc list-inside text-xs mt-1">
+                        ${(v.drugs || []).map(d => `<li>${d.generic} (${d.thai}) x${d.qty} - ${(d.qty*d.price).toFixed(2)} บ. (${d.usage})</li>`).join('') || '<li>ไม่มี</li>'}
+                    </ul>
+                </div>
+                <div class="border-t pt-2">
+                    <strong>ค่าบริการ/หัตถการ:</strong>
+                    <ul class="list-disc list-inside text-xs mt-1">
+                        ${(v.services || []).map(s => `<li>${s.name} - ${s.price.toFixed(2)} บ.</li>`).join('') || '<li>ไม่มี</li>'}
+                    </ul>
+                </div>
+                ${v.advice ? `<p><strong>คำแนะนำ:</strong> ${v.advice}</p>` : ''}
+                ${v.apptDate ? `<p><strong>นัดครั้งถัดไป:</strong> ${formatThaiDateBE(v.apptDate)} (${v.apptNote || '-'})</p>` : ''}
+                <div class="text-right font-bold text-pink-600 text-base">รวมทั้งสิ้น: ${(v.total || 0).toFixed(2)} บาท</div>
+            `;
+            document.getElementById('history-detail-modal').classList.remove('hidden');
+        }
+
+        function printModalHistoryDetail() {
+            if (currentModalVisit) printVisitRecord(currentModalVisit);
+        }
+
+        function printVisitRecord(v) {
+            const pa = document.getElementById('print-area');
+            pa.innerHTML = `
+                <div style="max-width: 210mm; margin: auto; padding: 24px; font-family: Kanit, sans-serif; border: 1px solid #333;">
+                    <h2 style="text-align:center; margin:0;">ประวัติการรักษาผู้ป่วย</h2>
+                    <h4 style="text-align:center; margin:4px 0 12px 0;">คลินิกเวชกรรมแพทย์ยตนา - หมอเพชร</h4>
+                    <hr/>
+                    <p><strong>VN:</strong> ${v.vn} | <strong>วันที่:</strong> ${formatThaiDateBE(v.visitDate)} | <strong>HN:</strong> ${v.hn} | <strong>ผู้ป่วย:</strong> ${v.patientName}</p>
+                    <p><strong>Vital Signs:</strong> BT ${v.bt || '-'} °C | BP ${v.bp || '-'} mmHg | PR ${v.pr || '-'} bpm | RR ${v.rr || '-'} /min | SpO2 ${v.spo2 || '-'}%</p>
+                    <p><strong>CC:</strong> ${v.cc || '-'} | <strong>PI:</strong> ${v.pi || '-'}</p>
+                    <p><strong>PH:</strong> ${v.ph || '-'} | <strong>FH:</strong> ${v.fh || '-'}</p>
+                    <p><strong>PE:</strong> ${v.pe || '-'}</p>
+                    <p><strong>Diagnosis:</strong> ${v.dx || '-'}</p>
+                    <hr/>
+                    <p><strong>รายการยา:</strong></p>
+                    <ul>${(v.drugs || []).map(d => `<li>${d.generic} (${d.thai}) x${d.qty} - ${(d.qty*d.price).toFixed(2)} บ.</li>`).join('') || '<li>ไม่มี</li>'}</ul>
+                    <p><strong>บริการ/หัตถการ:</strong></p>
+                    <ul>${(v.services || []).map(s => `<li>${s.name} - ${s.price.toFixed(2)} บ.</li>`).join('') || '<li>ไม่มี</li>'}</ul>
+                    ${v.advice ? `<p><strong>คำแนะนำ:</strong> ${v.advice}</p>` : ''}
+                    ${v.apptDate ? `<p><strong>นัดครั้งถัดไป:</strong> ${formatThaiDateBE(v.apptDate)} (${v.apptNote || '-'})</p>` : ''}
+                    <h3 style="text-align:right;">ยอดรวมทั้งสิ้น: ${(v.total || 0).toFixed(2)} บาท</h3>
+                </div>`;
+            window.print();
         }
 
         function refreshAllUI() {
             document.getElementById('stat-total-patients').textContent = db.patients.length;
             document.getElementById('recent-patients-list').innerHTML = db.patients.slice(0, 6).map(p => `
-                <div class="bg-white/70 p-2.5 rounded-xl border border-white flex justify-between items-center text-xs">
-                    <div><strong class="text-slate-700">${p.title}${p.name}</strong><div class="text-slate-500">HN: ${p.hn} | ${p.phone}</div></div>
+                <div class="bg-white/70 p-2.5 rounded-xl border border-white flex justify-between items-center text-xs gap-2">
+                    <div class="flex-1"><strong class="text-slate-700">${p.title}${p.name}</strong><div class="text-slate-500">HN: ${p.hn} | ${p.phone}</div></div>
+                    <button onclick="printPatientCard('${p.hn}')" class="px-2 py-1 bg-sky-100 hover:bg-sky-200 text-sky-700 rounded-lg font-semibold" title="พิมพ์นามบัตรผู้ป่วย">
+                        <i class="fa-solid fa-id-card"></i>
+                    </button>
                     <span class="bg-pink-100 text-pink-600 font-bold px-2 py-0.5 rounded-full">${p.age} ปี</span>
                 </div>
             `).join('') || '<p class="text-xs text-slate-400">ยังไม่มีข้อมูลผู้ป่วย</p>';
@@ -1623,14 +2192,14 @@
                 <tr>
                     <td class="p-2.5"><strong>${d.generic}</strong><div class="text-xs text-slate-500">${d.thai}</div></td>
                     <td class="p-2.5 font-bold ${d.qty<=d.alert?'text-rose-600':'text-slate-700'}">${d.qty}</td>
-                    <td class="p-2.5">${d.exp}</td>
+                    <td class="p-2.5">${formatThaiDateBE(d.exp)}</td>
                     <td class="p-2.5">${d.cost} / ${d.price} บ.</td>
                     <td class="p-2.5">${d.qty<=d.alert?'<span class="px-2 py-0.5 bg-rose-100 text-rose-600 rounded-full text-xs font-bold">ใกล้หมด</span>':'<span class="px-2 py-0.5 bg-emerald-100 text-emerald-600 rounded-full text-xs font-bold">ปกติ</span>'}</td>
                 </tr>
             `).join('');
 
             document.getElementById('inv-supply-table').innerHTML = db.supplies.map(s => `
-                <tr><td class="p-2.5">${s.name}</td><td class="p-2.5 font-bold">${s.qty}</td><td class="p-2.5">${s.exp}</td><td class="p-2.5">${s.cost} / ${s.price} บ.</td></tr>
+                <tr><td class="p-2.5">${s.name}</td><td class="p-2.5 font-bold">${s.qty}</td><td class="p-2.5">${formatThaiDateBE(s.exp)}</td><td class="p-2.5">${s.cost} / ${s.price} บ.</td></tr>
             `).join('');
 
             document.getElementById('inv-service-table').innerHTML = db.services.map(s => `
@@ -1641,9 +2210,7 @@
         window.onload = function() {
             createSakuraPetals();
             refreshAllUI();
-            if (supabaseClient) {
-                syncAllFromSupabase();
-            }
+            if (supabaseClient) syncAllFromSupabase();
         };
     </script>
 </body>
